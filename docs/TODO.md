@@ -43,7 +43,7 @@ Tracked improvements not yet implemented.
 
 ## Hardware (`sleipnir`)
 
-- [ ] Re-enable `hardware.openrazer` in `nix/hosts/sleipnir/configuration.nix` once upstream OpenRazer patches `hid_report_raw_event` for Linux 6.12+ (verified still failing on 6.12.93, or switch host to LTS 6.6 kernel)
+- [x] Re-enable `hardware.openrazer` in `nix/hosts/sleipnir/configuration.nix` (patched `boot.kernelPackages.openrazer` for Linux 6.12.93+ 6-argument `hid_report_raw_event`)
 
 ## Maintenance & Insecure Packages
 

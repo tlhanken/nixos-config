@@ -1,6 +1,6 @@
 { pkgs, inputs, config, lib, ... }:
 let
-  qmd = inputs.qmd.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  qmd = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.qmd;
   hermesPkg = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
     inherit (config.services.hermes-agent) extraDependencyGroups extraPythonPackages;
   };

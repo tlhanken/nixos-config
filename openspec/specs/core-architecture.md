@@ -14,6 +14,7 @@ Establish a modular, declarative NixOS fleet configuration that auto-discovers h
 ### 2. Flake & Target Alignment
 - **MUST** target `x86_64-linux` as the primary fleet system platform.
 - **MUST** pin system configurations to the stable release channel (`nixos-25.11`), allowing specific unstable overlays (`nixos-unstable`) only for fast-evolving developer tools and AI applications.
+- **MUST** source fast-evolving AI CLI and desktop agent packages from `inputs.llm-agents` (`github:numtide/llm-agents.nix`, omitting `nixpkgs.follows` so builds stay aligned with upstream CI and hit `https://cache.numtide.com`), with `https://cache.numtide.com` configured as a fleet substituter in `nix/modules/nixos/host-shared.nix`.
 
 ### 3. Verification & Task Runner Contracts
 - **MUST** ensure all flake changes evaluate cleanly under `nix flake check` (`just check`).

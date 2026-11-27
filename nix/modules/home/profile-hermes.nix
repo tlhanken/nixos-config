@@ -2,7 +2,7 @@
 let
   net = import ../../lib/network.nix;
   hermes-mod = pkgs.callPackage ../../packages/hermes-mod.nix { };
-  qmd = inputs.qmd.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  qmd = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.qmd;
   hermesDesktopItem = pkgs.makeDesktopItem {
     name = "hermes-cli";
     desktopName = "Hermes AI (CLI)";

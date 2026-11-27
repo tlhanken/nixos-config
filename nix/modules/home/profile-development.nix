@@ -1,11 +1,10 @@
 { pkgs, inputs, lib, ... }:
 let
+  system = pkgs.stdenv.hostPlatform.system;
   unstable = import ./profile-ai-unstable.nix {
-    inherit inputs lib;
-    system = pkgs.stdenv.hostPlatform.system;
+    inherit inputs lib system;
   };
-  openspec = inputs.openspec.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  pi = inputs.pi.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  llmAgents = inputs.llm-agents.packages.${system};
   openrig = pkgs.callPackage ../../packages/openrig.nix { };
 in {
   home.packages = with pkgs; [
@@ -18,15 +17,21 @@ in {
     uv
     tmux
 
-    openspec
-    pi
+    llmAgents.openspec
+    llmAgents.pi
+    llmAgents.herdr
+    llmAgents.herdr-app
+    llmAgents.herdr-core
     openrig
   ];
 
-  programs.gemini-cli.enable = true;
+  programs.gemini-cli = {
+    enable = true;
+    package = llmAgents.gemini-cli;
+  };
   programs.claude-code = {
     enable = true;
-    package = unstable.claude-code;
+    package = llmAgents.claude-code;
   };
 
   programs.vscode = {

@@ -41,9 +41,11 @@
       url = "github:nix-community/home-manager/release-25.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    claude-desktop-debian = {
-      url = "github:aaddrick/claude-desktop-debian";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    # Numtide AI coding agents & tools — intentionally omits `nixpkgs.follows`
+    # so builds stay aligned with upstream CI and hit https://cache.numtide.com
+    # (this repo's default `nixpkgs` tracks stable nixos-25.11).
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
     };
     nix-comfyui = {
       url = "github:dyscorv/nix-comfyui";
@@ -51,18 +53,6 @@
     };
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-    openspec = {
-      url = "github:fission-ai/openspec";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-    qmd = {
-      url = "github:tobi/qmd";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-    pi = {
-      url = "github:earendil-works/pi/stable";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     # Muninn — the Hermes memory provider (formerly the hermes-plugins/qmd-wiki copy in

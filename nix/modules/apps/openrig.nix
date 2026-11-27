@@ -2,7 +2,7 @@
 let
   cfg = config.services.openrig;
   openrig = pkgs.callPackage ../../packages/openrig.nix { };
-  pi = inputs.pi.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  pi = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi;
 in {
   options.services.openrig = {
     enable = lib.mkEnableOption "OpenRig multi-agent orchestration daemon";

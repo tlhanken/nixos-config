@@ -18,7 +18,7 @@ Define user environment standards, profile composition rules, and developer tool
   - **MUST** provide core runtimes (Node.js, Python 3, `uv`).
   - **MUST** include OpenSpec CLI (`openspec`) for AI agent workflow management.
   - **MUST** configure Jujutsu (`jj`) VCS aliases and VS Code extensions for Nix, Rust, and Python.
-  - **MUST** provide AI coding tools (`claude-code`, `gemini-cli`, `openspec`, `pi`, and Herdr (`herdr`, `herdr-app`, `herdr-core`) from `inputs.llm-agents`, alongside `code-cursor-fhs`, `antigravity-ide-fhs`, `lmstudio` from `nixpkgs-unstable`, `openrig` from the Package Ledger, and `tmux`).
+  - **MUST** provide AI coding tools (`claude-code`, `antigravity-cli`, `openspec`, `pi`, and Herdr (`herdr`, `herdr-app`, `herdr-core`) from `inputs.llm-agents`, alongside `code-cursor-fhs`, `antigravity-ide-fhs`, `lmstudio` from `nixpkgs-unstable`, `openrig` from the Package Ledger, and `tmux`).
 
 ### 3. Agent Integration Profile (`profile-hermes.nix`)
 - **Capability**: Desktop launcher, native Electron GUI application, and runtime environment for the Hermes AI workspace agent with persistent wiki memory.

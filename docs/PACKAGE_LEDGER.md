@@ -22,7 +22,7 @@ This document serves as the canonical inventory of all packages and applications
 | **`openrig`** | [`nix/packages/openrig.nix`](../nix/packages/openrig.nix) | npm registry ([`@openrig/cli`](https://www.npmjs.com/package/@openrig/cli)) | npm release tarball | Latest npm release | tarball `hash` (sha256), `npmDepsHash`, `openrig-package-lock.json` | `just update-openrig` (`just uorig`) |
 
 > **Note on Graduated & Flake-Managed Packages**:
-> - **`claude-code`**, **`claude-desktop`**, **`gemini-cli`**, **`openspec`**, **`pi`**, **`qmd`**, and **`herdr`** (`herdr`, `herdr-app`, `herdr-core`) are tracked via `inputs.llm-agents` (`github:numtide/llm-agents.nix`, prebuilt via `https://cache.numtide.com`) in `flake.nix`. They are updated automatically in `flake.lock` via `just update` (`nix flake update`) and do not require out-of-flake ledger maintenance.
+> - **`claude-code`**, **`claude-desktop`**, **`antigravity-cli`**, **`openspec`**, **`pi`**, **`qmd`**, and **`herdr`** (`herdr`, `herdr-app`, `herdr-core`) are tracked via `inputs.llm-agents` (`github:numtide/llm-agents.nix`, prebuilt via `https://cache.numtide.com`) in `flake.nix`. They are updated automatically in `flake.lock` via `just update` (`nix flake update`) and do not require out-of-flake ledger maintenance.
 
 ---
 

@@ -22,13 +22,10 @@ in {
     llmAgents.herdr
     llmAgents.herdr-app
     llmAgents.herdr-core
+    llmAgents.antigravity-cli
     openrig
   ];
 
-  programs.gemini-cli = {
-    enable = true;
-    package = llmAgents.gemini-cli;
-  };
   programs.claude-code = {
     enable = true;
     package = llmAgents.claude-code;
@@ -39,7 +36,6 @@ in {
     profiles.default.extensions = with pkgs.vscode-extensions; [
       tailscale.vscode-tailscale
       ms-azuretools.vscode-containers
-      Google.gemini-cli-vscode-ide-companion
       jnoortheen.nix-ide
       rust-lang.rust-analyzer
       tamasfe.even-better-toml

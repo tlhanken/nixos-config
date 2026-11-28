@@ -20,7 +20,7 @@ Consolidate the fleet's AI CLI and desktop agent tooling onto `github:numtide/ll
 | Tool | Previous Source | New Source (`inputs.llm-agents`) | Target Modules |
 | :--- | :--- | :--- | :--- |
 | `claude-code` | `unstable.claude-code` | `llmAgents.claude-code` | `profile-development.nix` |
-| `gemini-cli` | `pkgs.gemini-cli` (stable) | `llmAgents.gemini-cli` | `profile-development.nix` |
+| `antigravity-cli` | *(new; replaces `gemini-cli`)* | `llmAgents.antigravity-cli` | `profile-development.nix` |
 | `openspec` | `inputs.openspec` | `llmAgents.openspec` | `profile-development.nix` |
 | `pi` | `inputs.pi` | `llmAgents.pi` | `profile-development.nix`, `apps/openrig.nix` |
 | `qmd` | `inputs.qmd` | `llmAgents.qmd` | `profile-hermes.nix`, `apps/hermes.nix` |
@@ -39,5 +39,5 @@ Consolidate the fleet's AI CLI and desktop agent tooling onto `github:numtide/ll
 ## Verification Plan
 1. `nix flake lock --update-input llm-agents` adds `llm-agents` and removes superseded inputs from `flake.lock`.
 2. `just check` (`nix flake check`) passes cleanly.
-3. `nix eval` succeeds for `sleipnir`, `well-of-mimir-2`, and `galar` `toplevel.drvPath`, confirms `https://cache.numtide.com` is in `substituters`, and confirms `gemini-cli`, `claude-code`, `herdr`, `herdr-app`, `herdr-core`, `openspec`, `pi`, `qmd`, and `claude-desktop` resolve cleanly.
+3. `nix eval` succeeds for `sleipnir`, `well-of-mimir-2`, and `galar` `toplevel.drvPath`, confirms `https://cache.numtide.com` is in `substituters`, and confirms `claude-code`, `antigravity-cli`, `herdr`, `herdr-app`, `herdr-core`, `openspec`, `pi`, `qmd`, and `claude-desktop` resolve cleanly (and `gemini-cli` is disabled).
 

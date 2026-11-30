@@ -1,6 +1,12 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
+let
+  pkgsUnstable = import inputs.nixpkgs-unstable {
+    system = pkgs.stdenv.hostPlatform.system;
+    config.allowUnfree = true;
+  };
+in
 {
-  imports = [ /* ./claude-desktop.nix */ ];
+  imports = [ ./claude-desktop.nix ];
   
   programs.firefox = {
     enable = true;
@@ -18,7 +24,7 @@
     baobab
 
     # Productivity
-    bitwarden-desktop
+    pkgsUnstable.bitwarden-desktop
     google-chrome
     libreoffice-qt6-fresh
     obsidian

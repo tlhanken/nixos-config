@@ -24,9 +24,13 @@ show:
 metadata:
     nix flake metadata
 
-# Update all flake inputs
+# Update all flake inputs and out-of-flake applications
 [group("Flake")]
-update:
+update: update-flake update-apps
+
+# Update only flake inputs in flake.lock
+[group("Flake")]
+update-flake:
     nix flake update
 
 # Build the specified configuration (defaults to '.')
@@ -49,6 +53,11 @@ switch target=".":
 remote-switch host:
     nixos-rebuild switch --flake .#{{host}} --target-host root@{{host}}.fenrir-altered.ts.net
 
+# Test a remote host configuration via Tailscale (volatile, reboot reverts to previous generation)
+[group("System")]
+remote-test host:
+    nixos-rebuild test --flake .#{{host}} --target-host root@{{host}}.fenrir-altered.ts.net
+
 # Install NixOS onto a new host using nixos-anywhere
 [group("System")]
 install ip config host:
@@ -67,5 +76,29 @@ rekey-secrets:
 edit-secret SECRET:
     @agenix -e encrypted/{{SECRET}}.age
 
+# Update all out-of-flake custom applications and packages
+[group("Apps")]
+update-apps:
+    @./scripts/update-apps.sh
+
+# Update God's Eye View to latest upstream commit and refresh npm hashes
+[group("Apps")]
+update-gods-eye-view:
+    @./scripts/update-gods-eye-view.sh
+
+# Update Hermes-Mod to latest npm version and refresh npm hashes
+[group("Apps")]
+update-hermes-mod:
+    @./scripts/update-hermes-mod.sh
+
+# Update OpenRig to latest npm version and refresh npm hashes
+[group("Apps")]
+update-openrig:
+    @./scripts/update-openrig.sh
+
 alias rs := rekey-secrets
 alias es := edit-secret
+alias ugev := update-gods-eye-view
+alias uorig := update-openrig
+alias uf := update-flake
+alias ua := update-apps

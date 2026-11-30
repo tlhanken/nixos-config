@@ -70,6 +70,13 @@ in
       {
         "Tools" = [
           {
+            "Forgejo" = {
+              href = "http://${net.hosts.well-of-mimir-2.magicDns}:3000";
+              description = "Git service & code hosting";
+              icon = "forgejo.png";
+            };
+          }
+          {
             "Vaultwarden" = {
               href = "https://${net.hosts.well-of-mimir-2.magicDns}:8443";
               description = "Password Manager";
@@ -91,10 +98,10 @@ in
             };
           }
           {
-            "SearXNG" = {
-              href = "http://${net.hosts.well-of-mimir-2.magicDns}:8888";
-              description = "Private Search Engine";
-              icon = "searxng.png";
+            "God's Eye View" = {
+              href = "http://${net.hosts.well-of-mimir-2.magicDns}:4173";
+              description = "Real-time 3D Earth Console";
+              icon = "mdi-earth";
             };
           }
         ];
@@ -120,6 +127,13 @@ in
               href = "http://${net.hosts.well-of-mimir-2.magicDns}:8642";
               description = "Agent UI";
               icon = "mdi-robot-outline";
+            };
+          }
+          {
+            "OpenRig" = {
+              href = "http://${net.hosts.well-of-mimir-2.magicDns}:3030";
+              description = "Multi-Agent Coordination Daemon";
+              icon = "mdi-account-group";
             };
           }
         ];

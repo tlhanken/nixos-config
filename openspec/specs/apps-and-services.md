@@ -12,12 +12,16 @@ Establish capability standards, modular option contracts, and placement rules fo
 ## Service Capabilities & Contracts
 
 ### 1. Autonomous AI Agent (`hermes.nix`)
-- **Capability**: Provides a sandboxed environment for autonomous AI task execution, multi-platform messaging gateways, and interactive web interface.
+- **Capability**: Provides a sandboxed environment for autonomous AI task execution, multi-platform messaging gateways, interactive web interface, and persistent wiki knowledge base.
 - **Contract**:
   - State and agent workspaces **MUST** reside on persistent storage exported via NFS to allow remote editing from developer workstations.
   - **MUST** enable the Web Portal (`settings.web.enabled = true`) on port `8642`.
   - **MUST** enable the Telegram messaging gateway (`settings.gateway.platforms.telegram.enabled = true`) with secret environment loading.
-  - Python runtime environment **MUST** include `messaging` and `web` dependency groups.
+  - Python runtime environment **MUST** include `messaging`, `web`, and `firecrawl` dependency groups.
+  - **MUST** configure **Muninn** (`inputs.muninn.nixosModules.default`) as the default memory provider (`settings.memory.provider = "muninn"`).
+  - **MUST** include `"memory"` in `settings.toolsets` to ensure Muninn's wiki and memory tools are exposed to the agent.
+  - **MUST** configure `QMD_WIKI_DIR` pointing to the persistent workspace wiki directory (`/mnt/local/appdata/hermes/workspace/wiki`).
+  - Web dashboard service **MUST** run with the effective package containing Muninn in `PYTHONPATH`.
 
 ### 2. Image Generation Pipeline (`comfyui.nix`)
 - **Capability**: Runs model inference for image generation pipelines.
@@ -25,14 +29,75 @@ Establish capability standards, modular option contracts, and placement rules fo
   - **MUST** expose standard options (`my.comfyui.enable`, `cpuOnly`, `sharedModels`, `expose`).
   - Models **MUST** be stored on the shared AI dataset (`/mnt/ai/comfyui/models`) to prevent duplicate storage bloat.
 
-### 3. Search & Information Ingress (`searxng.nix`)
-- **Capability**: Serves privacy-preserving search results.
-- **Contract**: **MUST** expose an HTTP API endpoint to allow programmatic search integration for local AI agents.
+### 3. Unified Web Search & Extraction (`firecrawl.nix`)
+- **Capability**: Autonomous web extraction, crawling, clean LLM-ready markdown rendering, and search scraping.
+- **Contract**:
+  - **MUST** be deployed on host `well-of-mimir-2` under high-compute & AI service placement invariants.
+  - Multi-container stack (api, playwright-service, redis, rabbitmq, nuq-postgres) **MUST** be orchestrated via Docker Compose managed by systemd.
+  - State and queue persistence **MUST** reside under `/mnt/local/appdata/firecrawl`.
+  - **MUST** expose API on port `3002`.
+  - **MUST** integrate with Hermes Agent as unified backend for both `web_search` and `web_extract`.
+  - Operates as a headless backend service; **MUST NOT** be registered on the Fleet Dashboard (`homepage.nix`).
 
 ### 4. Fleet Dashboard (`homepage.nix`)
 - **Capability**: Single-pane-of-glass dashboard displaying status and links for all hosted services across the fleet.
-- **Contract**: **MUST** dynamically expose active services (ComfyUI, Hermes, Immich, Jellyfin, SearXNG, Vaultwarden, IT-Tools).
+- **Contract**: **MUST** dynamically expose active services (ComfyUI, Forgejo, Hermes, Immich, Jellyfin, Ollama / Open-WebUI, Vaultwarden, IT-Tools, God's Eye View).
 
 ### 5. Password Management (`vaultwarden.nix`)
 - **Capability**: Bitwarden-compatible password vault server.
 - **Contract**: **MUST** store data on encrypted persistent storage with automated backup integration.
+
+### 6. Code Hosting (`forgejo.nix`)
+- **Capability**: Self-hosted, lightweight Git server with web UI, pull requests, issue tracking, and repository management.
+- **Contract**:
+  - **MUST** store state on persistent local storage (`/mnt/local/appdata/forgejo`).
+  - **MUST** expose HTTP web UI on port `3000` and SSH daemon on port `2222`.
+  - **MUST** be registered on the Fleet Dashboard (`homepage.nix`).
+
+### 7. Local LLM Backend (`ollama.nix`)
+- **Capability**: Serves local large language model inference via Ollama API on port `11434`.
+- **Contract**:
+  - State and application metadata **MUST** live on `/mnt/local/appdata/ollama`.
+  - LLM weights **MUST** be stored on the shared AI dataset (`/mnt/ai/models/llm`).
+
+### 8. Web Chat Interface (`open-webui.nix`)
+- **Capability**: Provides a web interface for interacting with local LLMs hosted on Ollama.
+- **Contract**:
+  - State **MUST** live on `/mnt/local/appdata/open-webui`.
+  - **MUST** expose Web UI on port `8080`.
+  - **MUST** connect to local Ollama instance on `http://127.0.0.1:11434`.
+  - **MUST** be registered on the Fleet Dashboard (`homepage.nix`).
+
+### 9. Photo & Media Asset Management (`immich.nix`)
+- **Capability**: High-performance photo and video backup, facial recognition, visual CLIP search, and multi-user photo management.
+- **Contract**:
+  - **MUST** store all application data, thumbnails, and database assets under `/mnt/local/appdata/immich`.
+  - **MUST** expose HTTP web interface on port `2283`.
+  - Curated external collections **MUST** reside under `/mnt/local/photos/<username>` with `0775` permissions granted to group `users`.
+  - Native upload store **MUST** organize new assets under `/mnt/local/appdata/immich/library/<storageLabel>/{{y}}/{{MM}}/{{filename}}`.
+  - **MUST** be registered on the Fleet Dashboard (`homepage.nix`).
+
+### 10. Spatial Intelligence & 3D Earth Console (`gods-eye-view.nix`)
+- **Capability**: Explorable real-time 3D Earth console aggregating live aircraft telemetry (ADS-B), vessel beacons (AIS), satellite elements, earthquakes, and CCTV.
+- **Contract**:
+  - Application **MUST** be packaged deterministically in `/nix/store` with Node.js 24 and pre-locked npm dependencies.
+  - Ephemeral runtime **MUST** use RAM `tmpfs` (`/run/gods-eye-view`) with zero persistent writes or ZFS snapshot bloat on `/mnt/local/appdata`.
+  - **MUST** run under dedicated unprivileged user `gods-eye-view` with strict systemd filesystem isolation (`ProtectSystem = "strict"`, `ProtectHome = true`).
+  - **MUST** reverse-proxy port `4173` via Nginx with WebSocket support enabled.
+  - **MUST** support keyless operation out-of-the-box and optionally load agenix credentials via conditional `EnvironmentFile`.
+  - **MUST** be registered on the Fleet Dashboard (`homepage.nix`).
+
+### 11. Multi-Agent Coordination Daemon (`openrig.nix`)
+- **Capability**: Provides an autonomous multi-agent harness, persistent task control plane, and web dashboard for coordinating agent teams (Pi, Claude Code, and Codex).
+- **Contract**:
+  - **MUST** be deployed on host `well-of-mimir-2` under high-compute & AI placement invariants.
+  - State, SQLite databases, and agent workspaces **MUST** reside under `/mnt/local/appdata/openrig`.
+  - Systemd service **MUST** run with `KillMode = "process"` so daemon restarts do not kill active agent `tmux` sessions, and **MUST** order `after`/`wants` `tailscaled.service`.
+  - Unless `services.openrig.host` is explicitly set, the daemon **MUST** use OpenRig's default multi-bind mode (`127.0.0.1` loopback + active Tailscale interface) without requiring an explicit bearer token over Tailscale.
+  - **MUST** enable the web dashboard UI declaratively via `OPENRIG_UI_ENABLED` (`services.openrig.webUi = true`) so port `3030` serves the UI out-of-the-box.
+  - Daemon and wrapper `PATH` **MUST** include `pi`, `procps` (`ps`), and `lsof` for `PiRuntimeAdapter` RPC seat spawning and process/database liveness checks.
+  - Service user **MUST** be a member of the `kvm` group for hardware-accelerated Gondolin micro-VM sandboxing via `/dev/kvm`.
+  - **MUST** expose HTTP web dashboard and RPC control plane on port `3030`.
+  - **MUST** ingest agenix AI API keys via `EnvironmentFile` when available.
+  - **MUST** be registered on the Fleet Dashboard (`homepage.nix`).
+

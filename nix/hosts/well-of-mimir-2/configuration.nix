@@ -25,13 +25,17 @@ in
     inputs.self.modules.apps.nginx
     inputs.self.modules.apps.homepage
     inputs.self.modules.apps.it-tools
+    inputs.self.modules.apps.forgejo
     inputs.self.modules.apps.immich
     # inputs.self.modules.apps.nextcloud
     inputs.self.modules.apps.comfyui
-    # inputs.self.modules.apps.open-webui
+    inputs.self.modules.apps.ollama
+    inputs.self.modules.apps.open-webui
     inputs.self.modules.apps.hermes
-    inputs.self.modules.apps.searxng
     inputs.self.modules.apps.vaultwarden
+    inputs.self.modules.apps.gods-eye-view
+    inputs.self.modules.apps.firecrawl
+    inputs.self.modules.apps.openrig
   ];
 
   # ============================================================================
@@ -87,6 +91,14 @@ in
     nfsClientIps = [ net.hosts.sleipnir.ip ];
   };
 
+  my.mounts.photos = {
+    enable = true;
+    mode = "local";
+    localPath = "/mnt/local/photos/tlhanken";
+    exportNfs = true;
+    nfsClientIps = [ net.hosts.sleipnir.ip ];
+  };
+
   systemd.tmpfiles.rules = [
     "d /mnt/local      0755 root root -"
     "d /mnt/local/vault 0755 root root -"
@@ -111,10 +123,24 @@ in
     useStateDirectory = false;
   };
 
+  # OpenRig: Multi-Agent Coordination Daemon
+  services.openrig = {
+    enable = true;
+    port = 3030;
+  };
+
   # ============================================================================
   # Desktop
   # ============================================================================
   my.desktop.session = "cinnamon";
+
+  # ============================================================================
+  # Taildrop
+  # ============================================================================
+  services.tailscale_user.taildrop = {
+    enable = true;
+    user = "tlhanken";
+  };
 
   # ============================================================================
   # SSH

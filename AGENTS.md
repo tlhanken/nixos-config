@@ -13,6 +13,7 @@ This is a NixOS configuration repository for multiple home devices using the **B
 - **Specs & Configuration**: System specifications live under `openspec/specs/` and configuration lives in `openspec/config.yaml`.
 - **Change Proposals**: Multi-step or non-trivial architectural and feature changes should be drafted as change proposals under `openspec/changes/`.
 - **Validation**: All changes proposed or applied by agents must pass `just check` (`nix flake check`) cleanly before completion.
+- **Package Ledger Maintenance**: Any out-of-flake or custom package requiring fixed hashes MUST be registered in `docs/PACKAGE_LEDGER.md` with an automated update script under `scripts/update-<pkg>.sh` and a corresponding recipe in `justfile`. Agents must NEVER introduce untracked hardpins.
 
 
 ## Common Commands
@@ -30,7 +31,12 @@ just build          # Build current host config
 just test           # Test current host (volatile, no persistence)
 just switch         # Switch current host to new config
 
+just update         # Update all flake inputs AND out-of-flake ledger apps
+just update-flake   # Update only flake inputs in flake.lock (alias: uf)
+just update-apps    # Update only out-of-flake ledger apps (alias: ua)
+
 just remote-switch <host>             # Deploy to remote host via Tailscale
+just remote-test <host>               # Test on remote host (volatile, reboot reverts)
 just install <ip> <config> <host>     # Install NixOS on new host with nixos-anywhere
 
 just rekey-secrets  # Rekey all agenix secrets (alias: rs)
@@ -89,7 +95,6 @@ Prefer `inputs.self.*` in host and user configs (not `flake.*`); both can work i
 ```
 ├── flake.nix                       # Minimal flake delegating to Blueprint
 ├── justfile                        # Common task recipes
-├── garnix.yaml                     # Garnix CI configuration
 ├── docs/                           # Documentation
 └── nix/
     ├── devshell.nix / devshells/   # Dev shell definitions
@@ -170,6 +175,23 @@ just edit-secret <name>   # e.g. just edit-secret tailscale-key
 just rekey-secrets
 ```
 
+#### Secret Key Inventory (Variable Names Only)
+
+| Secret File (`encrypted/*.age`) | Managed Keys (Environment Variables) |
+|---|---|
+| `ai-api-keys.age` | `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `WEBUI_SECRET_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USERS` |
+| `github-token.age` | `GITHUB_TOKEN` |
+| `gods-eye-view-secrets.age` | `GOOGLE_MAPS_API_KEY`, `CESIUM_ION_TOKEN`, `OPENAI_API_KEY`, `AISSTREAM_API_KEY`, `OPENSKY_CLIENT_ID`, `OPENSKY_CLIENT_SECRET` |
+| `tailscale_key.age` | `TAILSCALE_AUTH_KEY` |
+
+#### AI Agent Secret Handling Policy (Mandatory)
+1. **No Direct Secret Editing**: AI agents must **NEVER** attempt to decrypt or edit `.age` secret files directly. Decryption and editing of encrypted secret files is strictly reserved for the user.
+2. **Zero Secret Exposure**: AI agents must **NEVER** ask for, accept, print, or log real secret values in the response window or command output.
+3. **User-Led Workflow**: When a new secret is required:
+   - The AI configures the `.nix` code to reference the environment variable or `EnvironmentFile`.
+   - The AI provides the user with the exact variable name and a terminal command to generate any random keys (e.g. `openssl rand -hex 32`).
+   - The user runs `just edit-secret <name>` in their own terminal to insert the secret and runs `just rekey-secrets` when ready.
+
 ### Adding New Hosts
 
 1. Create `nix/hosts/<hostname>/configuration.nix`:
@@ -206,7 +228,7 @@ All setup guides, migration guides, and other documentation go in `nix/guides/`.
 ### Nix Settings
 
 - Flakes and nix-command enabled by default
-- Binary caches: `nix-community.cachix.org`, `cache.garnix.io`
+- Binary caches: `nix-community.cachix.org`
 - Auto-optimise store enabled
 - `nh` (NixOS Helper) configured with 7-day cleanup keeping last 5 generations
 - Nixpkgs channel: `nixos-25.11` (stable), with `nixos-unstable` available as overlay source

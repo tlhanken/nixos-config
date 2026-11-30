@@ -1,21 +1,13 @@
 { pkgs, inputs, lib, config, ... }:
 let
-  hermes-mod = import ./hermes-mod.nix pkgs;
-  qmd = pkgs.callPackage ../../packages/qmd.nix { };
-  scraplingSitePackages =
-    "${config.home.homeDirectory}/.local/share/uv/tools/scrapling/lib/python3.12/site-packages";
-
-  hermesAgent = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
-    extraDependencyGroups = [ "edge-tts" "voice" "messaging" "web" ];
-  };
-
-  hermesDesktop = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.desktop;
-
+  net = import ../../lib/network.nix;
+  hermes-mod = pkgs.callPackage ../../packages/hermes-mod.nix { };
+  qmd = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.qmd;
   hermesDesktopItem = pkgs.makeDesktopItem {
     name = "hermes-cli";
     desktopName = "Hermes AI (CLI)";
     genericName = "AI Assistant";
-    exec = "${hermesAgent}/bin/hermes";
+    exec = "${config.programs.hermes-agent.package}/bin/hermes";
     icon = "utilities-terminal";
     comment = "Autonomous AI Agent with voice, web search, and code execution";
     categories = [ "Utility" "Development" "System" ];
@@ -23,11 +15,25 @@ let
     terminal = true;
   };
 in {
+  imports = [
+    inputs.hermes-agent.homeManagerModules.default
+    # Muninn: wires the package into services.hermes-agent.extraPythonPackages
+    # and sets services.hermes-agent.settings.memory.provider = "muninn"
+    inputs.muninn.homeManagerModules.default
+  ];
+
+  programs.hermes-agent = {
+    enable = true;
+    desktop.enable = true;
+  };
+
+  services.hermes-agent = {
+    enable = true;
+    extraDependencyGroups = [ "edge-tts" "voice" "messaging" "web" "firecrawl" ];
+  };
+
   home.packages = with pkgs; [
-    hermesAgent
-    hermesDesktop
     hermesDesktopItem
-    searxng
     hermes-mod
     qmd
     # PortAudio — required by sounddevice (Hermes voice mode). find_library
@@ -43,18 +49,12 @@ in {
   home.sessionVariables = {
     PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
-    PYTHONPATH = scraplingSitePackages;
-    SEARXNG_URL = "http://127.0.0.1:8888";
+    FIRECRAWL_API_URL = "http://${net.hosts.well-of-mimir-2.magicDns}:3002";
+    FIRECRAWL_API_KEY = "self-hosted";
     # Makes ctypes.util.find_library discover profile-installed shared libs
     # (e.g. libportaudio.so) via ld's -L search.
     LD_LIBRARY_PATH = "/etc/profiles/per-user/${config.home.username}/lib";
   };
-
-  home.activation.installScrapling = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    UV_PYTHON=${pkgs.python312}/bin/python3 \
-    UV_PYTHON_DOWNLOADS=never \
-      ${pkgs.uv}/bin/uv tool install 'scrapling[ai]' --quiet
-  '';
 
   programs.bash.initExtra = ''
     if [ -f /run/agenix/ai-api-keys ]; then

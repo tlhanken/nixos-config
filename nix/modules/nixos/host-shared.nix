@@ -21,11 +21,6 @@
     services.tailscale_user.auth_key_path = config.age.secrets."tailscale_key".path;
 
     nixpkgs.config.allowUnfree = true;
-    # TODO: Clean up permittedInsecurePackages when upstream flake inputs update dependencies
-    nixpkgs.config.permittedInsecurePackages = [
-      "docker-28.5.2"   # Fallback if docker 28 derivation evaluated in nixpkgs closure
-      "electron-39.8.10" # Used by desktop apps (Obsidian/Claude-Desktop/Bitwarden)
-    ];
 
     environment.systemPackages = map lib.lowPrio [
       pkgs.curl
@@ -55,11 +50,11 @@
       experimental-features = ["nix-command" "flakes"];
       substituters = [
         "https://nix-community.cachix.org"
-        "https://cache.garnix.io"
+        "https://cache.numtide.com"
       ];
       trusted-public-keys = [
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-        "cache.garnix.io:CTFPyKSLcx5RMJKfLo5EEPUObbA78b0YQ2DTCJXqr9g="
+        "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       ];
     };
 

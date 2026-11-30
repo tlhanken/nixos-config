@@ -1,10 +1,11 @@
 { pkgs, inputs, lib, ... }:
 let
+  system = pkgs.stdenv.hostPlatform.system;
   unstable = import ./profile-ai-unstable.nix {
-    inherit inputs lib;
-    system = pkgs.stdenv.hostPlatform.system;
+    inherit inputs lib system;
   };
-  openspec = import ./openspec.nix { inherit pkgs lib; };
+  llmAgents = inputs.llm-agents.packages.${system};
+  openrig = pkgs.callPackage ../../packages/openrig.nix { };
 in {
   home.packages = with pkgs; [
     unstable.code-cursor-fhs
@@ -14,14 +15,20 @@ in {
     nodejs
     python3
     uv
+    tmux
 
-    openspec
+    llmAgents.openspec
+    llmAgents.pi
+    llmAgents.herdr
+    llmAgents.herdr-app
+    llmAgents.herdr-core
+    llmAgents.antigravity-cli
+    openrig
   ];
 
-  programs.gemini-cli.enable = true;
   programs.claude-code = {
     enable = true;
-    package = unstable.claude-code;
+    package = llmAgents.claude-code;
   };
 
   programs.vscode = {
@@ -29,7 +36,6 @@ in {
     profiles.default.extensions = with pkgs.vscode-extensions; [
       tailscale.vscode-tailscale
       ms-azuretools.vscode-containers
-      Google.gemini-cli-vscode-ide-companion
       jnoortheen.nix-ide
       rust-lang.rust-analyzer
       tamasfe.even-better-toml

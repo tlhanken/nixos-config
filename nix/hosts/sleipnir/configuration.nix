@@ -23,7 +23,6 @@
     inputs.self.modules.common.common
     inputs.self.modules.apps.steam
     inputs.self.modules.apps.rust
-    inputs.self.modules.apps.searxng
     inputs.self.modules.apps.it-tools
   ];
 
@@ -51,7 +50,12 @@
   # ============================================================================
   # Temporary fix for accelerometer data rotating desktop when in tent mode on framework 12
   boot.initrd.kernelModules = [ "pinctrl_tigerlake" "i915" ];
-  boot.kernelModules = [ "thunderbolt" ];
+  boot.kernelModules = [ "thunderbolt" "razeraccessory" ];
+  boot.extraModprobeConfig = ''
+    alias razerfirefly razeraccessory
+    alias razermug razeraccessory
+    alias razercore razeraccessory
+  '';
   
   # Enable IOMMU for proper Thunderbolt 4 / USB4 PCIe tunneling and DisplayPort Alt Mode
   boot.kernelParams = [ "intel_iommu=on" "iommu=pt" ];
@@ -68,9 +72,17 @@
     uefiCapsuleSettings.DisableCapsuleUpdateOnDisk = true;
   };
 
-  # TODO: Re-enable hardware.openrazer when openrazer patch lands for Linux 6.12+ (or switch boot.kernelPackages to LTS 6.6)
-  hardware.openrazer.enable = false;
-  # hardware.openrazer.users = [ "tlhanken" ];
+  # Patch openrazer 3.10.3 on nixos-25.11 for Linux 6.12.93+ 6-argument hid_report_raw_event API
+  boot.kernelPackages = pkgs.linuxPackages.extend (final: prev: {
+    openrazer = prev.openrazer.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + "\n" + "substituteInPlace driver/razerkbd_driver.c --replace-fail \"hid_report_raw_event(hdev, HID_INPUT_REPORT, xdata, sizeof(xdata), 0);\" \"hid_report_raw_event(hdev, HID_INPUT_REPORT, xdata, sizeof(xdata), sizeof(xdata), 0);\"";
+    });
+  });
+
+  hardware.openrazer = {
+    enable = true;
+    users = [ "tlhanken" ];
+  };
 
   # Sensors & Rotation
   hardware.sensor.iio.enable = true;
@@ -94,6 +106,16 @@
     enable = true;
     mode = "remote";
     writable = true;
+  };
+  my.mounts.photos = {
+    enable = true;
+    mode = "remote";
+    writable = true;
+  };
+
+  services.tailscale_user.taildrop = {
+    enable = true;
+    user = "tlhanken";
   };
 
   # ============================================================================

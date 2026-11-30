@@ -8,6 +8,10 @@ with lib; let
   cfg = config.services.tailscale_user;
   null_path = /dev/null;
   null_str = "";
+  taildropDir =
+    if cfg.taildrop.dir != null
+    then cfg.taildrop.dir
+    else "/home/${cfg.taildrop.user}/Taildrop";
 in {
   options.services.tailscale_user = {
     auth_key_path = mkOption {
@@ -20,14 +24,33 @@ in {
       description = "Tailscale auth key";
       default = null_str;
     };
+    taildrop = {
+      enable = mkEnableOption "Taildrop automatic file receiver";
+      user = mkOption {
+        type = types.str;
+        default = "tlhanken";
+        description = "Local user granted Tailscale operator access and ownership of received Taildrop files.";
+      };
+      dir = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        description = "Directory where incoming Taildrop files are moved automatically (defaults to /home/<user>/Taildrop).";
+      };
+    };
   };
 
   config = {
     # make the tailscale command usable to users
     environment.systemPackages = [pkgs.tailscale];
 
-    # enable the tailscale service
-    services.tailscale.enable = true;
+    # enable the tailscale service and keep Taildrop enabled
+    services.tailscale = {
+      enable = true;
+      disableTaildrop = false;
+      extraSetFlags = mkIf cfg.taildrop.enable [
+        "--operator=${cfg.taildrop.user}"
+      ];
+    };
 
     # assert that only one of auth_key_path or auth_key is set
     assertions = [
@@ -86,6 +109,24 @@ in {
 
       # Relax reverse path filtering to allow for Tailscale exit node traffic
       checkReversePath = "loose";
+    };
+
+    systemd.tmpfiles.rules = mkIf cfg.taildrop.enable [
+      "d ${taildropDir} 0755 ${cfg.taildrop.user} users -"
+    ];
+
+    systemd.services.tailscale-taildrop = mkIf cfg.taildrop.enable {
+      description = "Tailscale Taildrop Auto-Receiver";
+      after = ["tailscaled.service" "tailscaled-set.service" "tailscale-autoconnect.service" "network-online.target"];
+      wants = ["tailscaled.service" "tailscaled-set.service" "network-online.target"];
+      wantedBy = ["multi-user.target"];
+      serviceConfig = {
+        Type = "simple";
+        User = cfg.taildrop.user;
+        ExecStart = "${pkgs.tailscale}/bin/tailscale file get --loop --conflict=rename ${lib.escapeShellArg taildropDir}";
+        Restart = "always";
+        RestartSec = "5s";
+      };
     };
   };
 }

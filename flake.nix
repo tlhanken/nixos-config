@@ -31,11 +31,7 @@
     # NixOs Inputs
     agenix = {
       url = "github:ryantm/agenix";
-      # TODO: Enable once darwin is setup
-      inputs.darwin.follows = "";
-      inputs.home-manager.follows = "home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.systems.follows = "systems";
     };
     disko = {
       url = "github:nix-community/disko";
@@ -45,9 +41,11 @@
       url = "github:nix-community/home-manager/release-25.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    claude-desktop-debian = {
-      url = "github:aaddrick/claude-desktop-debian";
-      inputs.nixpkgs.follows = "nixpkgs";
+    # Numtide AI coding agents & tools — intentionally omits `nixpkgs.follows`
+    # so builds stay aligned with upstream CI and hit https://cache.numtide.com
+    # (this repo's default `nixpkgs` tracks stable nixos-25.11).
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
     };
     nix-comfyui = {
       url = "github:dyscorv/nix-comfyui";
@@ -56,6 +54,16 @@
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+    # Muninn — the Hermes memory provider (formerly the hermes-plugins/qmd-wiki copy in
+    # tools, reached through a symlink). The follows edge is what keeps exactly one
+    # hermes-agent in the graph: without it, Muninn's own pin could name a different
+    # revision than the one running, and the interpreter it builds against would stop
+    # matching the venv the package is loaded into.
+    muninn = {
+      url = "github:tlhanken/muninn";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.hermes-agent.follows = "hermes-agent";
     };
     nixos-anywhere = {
       url = "github:nix-community/nixos-anywhere";

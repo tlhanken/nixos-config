@@ -18,13 +18,17 @@ Define user environment standards, profile composition rules, and developer tool
   - **MUST** provide core runtimes (Node.js, Python 3, `uv`).
   - **MUST** include OpenSpec CLI (`openspec`) for AI agent workflow management.
   - **MUST** configure Jujutsu (`jj`) VCS aliases and VS Code extensions for Nix, Rust, and Python.
-  - **MUST** provide AI coding tools (Claude Code, Gemini CLI, Cursor FHS, Antigravity IDE FHS).
+  - **MUST** provide AI coding tools (`claude-code`, `antigravity-cli`, `openspec`, `pi`, and Herdr (`herdr`, `herdr-app`, `herdr-core`) from `inputs.llm-agents`, alongside `code-cursor-fhs`, `antigravity-ide-fhs`, `lmstudio` from `nixpkgs-unstable`, `openrig` from the Package Ledger, and `tmux`).
 
 ### 3. Agent Integration Profile (`profile-hermes.nix`)
-- **Capability**: Desktop launcher, native Electron GUI application, and runtime environment for the Hermes AI workspace agent.
+- **Capability**: Desktop launcher, native Electron GUI application, and runtime environment for the Hermes AI workspace agent with persistent wiki memory.
 - **Contract**:
-  - **MUST** include the native `hermes-desktop` Electron application package (`inputs.hermes-agent.packages.${system}.desktop`).
-  - **MUST** provide desktop launchers and configuration state without interfering with standard user home directory files.
+  - **MUST** configure `programs.hermes-agent` (`enable = true`, `desktop.enable = true`) to provide both CLI and native Electron desktop application.
+  - **MUST** source `qmd` from `inputs.llm-agents`, while keeping `hermes-agent` on `inputs.hermes-agent` (`NousResearch/hermes-agent`) for module and Muninn Python ABI compatibility.
+  - **MUST** import `inputs.muninn.homeManagerModules.default` and `inputs.hermes-agent.homeManagerModules.default` to declaratively select Muninn as the memory provider (`settings.memory.provider = "muninn"`).
+  - **MUST** wire Muninn into `extraPythonPackages` for entry-point discovery across interactive shells and desktop sessions.
+  - **MUST** provide desktop launchers and declarative configuration state without runtime edits to `~/.hermes/config.yaml`.
 
-### 4. Custom Package Maintenance
-- Custom packages (`openspec.nix`, `hermes-mod.nix`) **MUST** use explicit dependency locking (e.g. `package-lock.json` injection) to ensure deterministic builds.
+### 4. Custom Package & Desktop AI Maintenance
+- Custom packages (`openrig.nix`, `hermes-mod.nix`) **MUST** use explicit dependency locking (e.g. `package-lock.json` injection) to ensure deterministic builds.
+- `claude-desktop.nix` (imported by `profile-productivity.nix`) **MUST** consume `inputs.llm-agents.packages.<system>.claude-desktop`.

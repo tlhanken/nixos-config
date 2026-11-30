@@ -21,6 +21,7 @@ let
     || (cfg.backup.enable && cfg.backup.mode == "remote")
     || (cfg.ai.enable && cfg.ai.mode == "remote")
     || (cfg.hermes.enable && cfg.hermes.mode == "remote")
+    || (cfg.photos.enable && cfg.photos.mode == "remote")
     || cfg.legacyPaths.enable;
 
   # mountPoint: stable path apps use (e.g. /mnt/ai). localPath: backing store on disk.
@@ -47,6 +48,76 @@ let
       description = "Stable path exposed to applications; keep fixed when moving backing storage.";
     };
   };
+
+  mkExportedMountOpt = name: defaultLocalPath: mountPoint:
+    mkMountOpt name defaultLocalPath mountPoint // {
+      exportNfs = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Export mountPoint on the Tailscale network.";
+      };
+      remoteSource = lib.mkOption {
+        type = lib.types.str;
+        default = "${servers.nas}:${mountPoint}";
+        description = "NFS source for remote clients.";
+      };
+      nfsClientIps = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        description = ''
+          Tailscale IPs allowed to mount mountPoint when exportNfs is true.
+          Use per-node Tailscale IPs (not MagicDNS hostnames): nfs-server resolves
+          export entries at boot before Tailscale DNS is ready.
+        '';
+      };
+    };
+
+  # Local bind mount + squashed NFS export/client automount (UID 1000 / GID 100)
+  mkSquashedNfsBlocks = name: mountCfg: [
+    (lib.mkIf (mountCfg.enable && mountCfg.exportNfs) {
+      assertions = [
+        {
+          assertion = mountCfg.nfsClientIps != [];
+          message = "my.mounts.${name}.exportNfs requires at least one entry in my.mounts.${name}.nfsClientIps";
+        }
+      ];
+      services.nfs.server.exports = lib.mkOrder 900 (
+        lib.concatMapStringsSep "\n" (ip: "${mountCfg.mountPoint} ${ip}(rw,no_subtree_check,all_squash,anonuid=1000,anongid=100)") mountCfg.nfsClientIps
+      );
+    })
+    (lib.mkIf (mountCfg.enable && mountCfg.mode == "local") {
+      systemd.mounts = [
+        {
+          type = "none";
+          what = mountCfg.localPath;
+          where = mountCfg.mountPoint;
+          mountConfig.Options = "bind";
+          after = ["zfs-mount.service"];
+          requires = ["zfs-mount.service"];
+          wantedBy = ["multi-user.target"];
+        }
+      ];
+    })
+    (lib.mkIf (mountCfg.enable && mountCfg.mode == "remote") {
+      systemd.mounts = [
+        {
+          type = "nfs";
+          what = mountCfg.remoteSource;
+          where = mountCfg.mountPoint;
+          mountConfig = {
+            Options = "${if mountCfg.writable then "rw" else "ro"},noauto,x-systemd.mount-timeout=5,noatime,nodiratime,actimeo=60,soft,_netdev";
+          };
+        }
+      ];
+      systemd.automounts = [
+        {
+          where = mountCfg.mountPoint;
+          wantedBy = ["multi-user.target"];
+          automountConfig = {TimeoutIdleSec = "600";};
+        }
+      ];
+    })
+  ];
 
   aiImageSubdirs = [
     "checkpoints"
@@ -97,23 +168,8 @@ in {
       };
     };
 
-    hermes = mkMountOpt "Hermes" "/mnt/local/appdata/hermes" "/mnt/hermes" // {
-      exportNfs = lib.mkOption {
-        type = lib.types.bool;
-        default = false;
-        description = "Export mountPoint on the Tailscale network.";
-      };
-      remoteSource = lib.mkOption {
-        type = lib.types.str;
-        default = "${servers.nas}:/mnt/hermes";
-        description = "NFS source for remote clients.";
-      };
-      nfsClientIps = lib.mkOption {
-        type = lib.types.listOf lib.types.str;
-        default = [];
-        description = "Tailscale IPs allowed to mount mountPoint when exportNfs is true.";
-      };
-    };
+    hermes = mkExportedMountOpt "Hermes" "/mnt/local/appdata/hermes" "/mnt/hermes";
+    photos = mkExportedMountOpt "Photos" "/mnt/local/photos/tlhanken" "/mnt/photos";
 
     legacyPaths = {
       enable = lib.mkEnableOption "Legacy Mount Paths (/mnt/well-of-mimir/...)";
@@ -206,55 +262,14 @@ in {
     # ============================================================================
     # HERMES — AppData for local editing
     # ============================================================================
-    (lib.mkIf (cfg.hermes.enable && cfg.hermes.exportNfs) {
-      assertions = [
-        {
-          assertion = cfg.hermes.nfsClientIps != [];
-          message = "my.mounts.hermes.exportNfs requires at least one entry in my.mounts.hermes.nfsClientIps";
-        }
-      ];
-    })
+    # Tmpfiles are managed in hermes.nix directly since it requires the hermes user/group to exist
+    (lib.mkMerge (mkSquashedNfsBlocks "hermes" cfg.hermes))
 
-    (lib.mkIf (cfg.hermes.enable && cfg.hermes.mode == "local") {
-      # Tmpfiles are managed in hermes.nix directly since it requires the hermes user/group to exist
-      systemd.mounts = [
-        {
-          type = "none";
-          what = cfg.hermes.localPath;
-          where = cfg.hermes.mountPoint;
-          mountConfig.Options = "bind";
-          after = ["zfs-mount.service"];
-          requires = ["zfs-mount.service"];
-          wantedBy = ["multi-user.target"];
-        }
-      ];
-    })
-
-    (lib.mkIf (cfg.hermes.enable && cfg.hermes.mode == "remote") {
-      systemd.mounts = [
-        {
-          type = "nfs";
-          what = cfg.hermes.remoteSource;
-          where = cfg.hermes.mountPoint;
-          mountConfig = {
-            Options = "${if cfg.hermes.writable then "rw" else "ro"},noauto,x-systemd.mount-timeout=5,noatime,nodiratime,actimeo=60,soft,_netdev";
-          };
-        }
-      ];
-      systemd.automounts = [
-        {
-          where = cfg.hermes.mountPoint;
-          wantedBy = ["multi-user.target"];
-          automountConfig = {TimeoutIdleSec = "600";};
-        }
-      ];
-    })
-
-    (lib.mkIf (cfg.hermes.enable && cfg.hermes.exportNfs) {
-      services.nfs.server.exports = lib.mkOrder 900 (
-        lib.concatMapStringsSep "\n" (ip: "${cfg.hermes.mountPoint} ${ip}(rw,no_subtree_check,all_squash,anonuid=1000,anongid=100)") cfg.hermes.nfsClientIps
-      );
-    })
+    # ============================================================================
+    # PHOTOS — Immich external photo library (/mnt/local/photos/tlhanken)
+    # ============================================================================
+    # Tmpfiles are managed in immich.nix directly since it requires the immich user
+    (lib.mkMerge (mkSquashedNfsBlocks "photos" cfg.photos))
 
     # ============================================================================
     # MEDIA

@@ -107,6 +107,16 @@
     mode = "remote";
     writable = true;
   };
+  my.mounts.photos = {
+    enable = true;
+    mode = "remote";
+    writable = true;
+  };
+
+  services.tailscale_user.taildrop = {
+    enable = true;
+    user = "tlhanken";
+  };
 
   # ============================================================================
   # Users & Environment

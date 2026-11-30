@@ -91,6 +91,14 @@ in
     nfsClientIps = [ net.hosts.sleipnir.ip ];
   };
 
+  my.mounts.photos = {
+    enable = true;
+    mode = "local";
+    localPath = "/mnt/local/photos/tlhanken";
+    exportNfs = true;
+    nfsClientIps = [ net.hosts.sleipnir.ip ];
+  };
+
   systemd.tmpfiles.rules = [
     "d /mnt/local      0755 root root -"
     "d /mnt/local/vault 0755 root root -"
@@ -125,6 +133,14 @@ in
   # Desktop
   # ============================================================================
   my.desktop.session = "cinnamon";
+
+  # ============================================================================
+  # Taildrop
+  # ============================================================================
+  services.tailscale_user.taildrop = {
+    enable = true;
+    user = "tlhanken";
+  };
 
   # ============================================================================
   # SSH

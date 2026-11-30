@@ -7,6 +7,7 @@ Establish centralized network resolution and declarative cross-device dataset sh
 - **Single Source of Truth**: All host IP addresses and network topology parameters **MUST** be defined in `nix/lib/network.nix`.
 - **No Hardcoded IPs**: Modules and configuration files **MUST NOT** contain hardcoded Tailscale or LAN IP addresses; all references MUST import from `lib/network.nix`.
 - **Mesh Transport**: Fleet devices **MUST** interconnect via Tailscale Mesh VPN (`100.64.0.0/10` subnet) under the `fenrir-altered.ts.net` domain.
+- **Taildrop Transfers**: Taildrop (`services.tailscale.disableTaildrop = false`) **MUST** remain enabled, and hosts opting into `services.tailscale_user.taildrop` **MUST** grant `--operator` access to the configured user and run `tailscale-taildrop` (`tailscale file get --loop --conflict=rename`) to deliver incoming files into a dedicated target directory (`/home/<user>/Taildrop` by default).
 
 ## Storage & Mount Contract (`my.mounts.*`)
 
@@ -33,6 +34,9 @@ The `my.mounts` framework provides a unified option schema for cross-host datase
 4. **Hermes Workspace (`my.mounts.hermes`)**:
    - Physical Owner: `well-of-mimir-2` (`/mnt/local/appdata/hermes`).
    - Consumer Host: `sleipnir` (exported via NFS for live remote editing).
+5. **Immich External Photos (`my.mounts.photos`)**:
+   - Physical Owner: `well-of-mimir-2` (`/mnt/local/photos/tlhanken`, exposed at `/mnt/photos`).
+   - Consumer Host: `sleipnir` (exported via NFS with `all_squash` to `1000:100` for writable external library management).
 
 ### NFS Security & Access Rules
 - NFS exports **MUST** restrict client access strictly to designated Tailscale IPs specified in `lib/network.nix`.

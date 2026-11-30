@@ -29,6 +29,9 @@ in {
 
     hardware.graphics.enable = true;
 
-    environment.systemPackages = [pkgs.trayscale];
+    environment.systemPackages = [
+      pkgs.trayscale
+      pkgs.xclip
+    ];
   };
 }

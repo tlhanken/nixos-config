@@ -45,6 +45,12 @@ Tracked improvements not yet implemented.
 
 - [x] Re-enable `hardware.openrazer` in `nix/hosts/sleipnir/configuration.nix` (patched `boot.kernelPackages.openrazer` for Linux 6.12.93+ 6-argument `hid_report_raw_event`)
 
+## Tailscale / Taildrop (`sleipnir`)
+
+- [ ] Re-authenticate `sleipnir` as user-owned (`tlhanken42@`) to drop `tag:nixos-client` so Taildrop works with `Pixel 11 Pro` and `well-of-mimir-2`:
+  - `sudo tailscale up --force-reauth --advertise-tags= --ssh` (or remove `sleipnir` in Admin Console → Machines, `sudo tailscale logout`, then `sudo tailscale up --ssh`)
+  - Verify `tailscale file cp --targets` lists `Pixel 11 Pro` / `well-of-mimir-2` and verify `tailscale ip -4` matches `nix/lib/network.nix` (`100.109.178.115`)
+
 ## Maintenance & Insecure Packages
 
 - [x] Audit and remove `nixpkgs.config.permittedInsecurePackages` (`docker-28.5.2`, `electron-39.8.10`) in `nix/modules/nixos/host-shared.nix` and `profile-ai-unstable.nix` (resolved with Docker 29 and Electron 41)

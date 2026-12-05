@@ -86,6 +86,7 @@
         compression = "lz4";
         atime = "off";
         recordsize = "64K";
+        canmount = "noauto";
         "com.sun:auto-snapshot" = "true";
       };
       mountpoint = "/";
@@ -93,15 +94,20 @@
         nix = {
           type = "zfs_fs";
           mountpoint = "/nix";
-          options."com.sun:auto-snapshot" = "false";
+          options = {
+            canmount = "noauto";
+            "com.sun:auto-snapshot" = "false";
+          };
         };
         var = {
           type = "zfs_fs";
           mountpoint = "/var";
+          options.canmount = "noauto";
         };
         home = {
           type = "zfs_fs";
           mountpoint = "/home";
+          options.canmount = "noauto";
         };
         reserved = {
           type = "zfs_fs";
@@ -124,6 +130,7 @@
       };
       rootFsOptions = {
         compression = "lz4";
+        canmount = "noauto";
         "com.sun:auto-snapshot" = "false";
         recordsize = "1M";
         atime = "off";
@@ -134,17 +141,26 @@
         vault = {
           type = "zfs_fs";
           mountpoint = "/mnt/local/vault";
-          options."com.sun:auto-snapshot" = "true";
+          options = {
+            canmount = "noauto";
+            "com.sun:auto-snapshot" = "true";
+          };
         };
         media = {
           type = "zfs_fs";
           mountpoint = "/mnt/local/media";
-          options."com.sun:auto-snapshot" = "false";
+          options = {
+            canmount = "noauto";
+            "com.sun:auto-snapshot" = "false";
+          };
         };
         ai = {
           type = "zfs_fs";
           mountpoint = "/mnt/local/ai";
-          options."com.sun:auto-snapshot" = "false";
+          options = {
+            canmount = "noauto";
+            "com.sun:auto-snapshot" = "false";
+          };
         };
       };
     };

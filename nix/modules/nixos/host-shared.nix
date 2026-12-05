@@ -4,11 +4,25 @@
 {
   lib,
   pkgs,
+  utils,
   modulesPath,
   config,
   inputs,
   ...
-}: {
+}: let
+  stage2ZfsMounts = map (
+    fs: "${utils.escapeSystemdPath (lib.removeSuffix "/" fs.mountPoint)}.mount"
+  ) (
+    lib.filter (
+      fs:
+      fs.fsType == "zfs"
+      && fs.mountPoint != "/"
+      && !fs.neededForBoot
+      && !(lib.elem "x-initrd.mount" fs.options)
+      && !(lib.elem "noauto" fs.options)
+    ) config.system.build.fileSystems
+  );
+in {
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
     inputs.agenix.nixosModules.default
@@ -92,5 +106,10 @@
       autoScrub.enable = true;
       autoSnapshot.enable = true;
     };
+
+    # Prevent stage-2 Disko/fstab ZFS mounts (e.g. home.mount) from racing with
+    # `zfs mount -a` on hosts whose live datasets still have canmount=on.
+    # Once fstab mounts complete first, `zfs mount -a` silently skips them.
+    systemd.services.zfs-mount.after = stage2ZfsMounts;
   };
 }

@@ -57,3 +57,10 @@ Fleet hosts running ZFS enable automated snapshots via `services.zfs.autoSnapsho
 - **Vault Data (`my.mounts.vault` on `galar` and `well-of-mimir-2`)**: Persistent documents, long-term archives, and personal files **MUST** maintain active auto-snapshots.
 - **Application State (`/mnt/local/appdata/*` on `well-of-mimir-2`)**: Databases, personal photo uploads (Immich), git repositories (Forgejo), agent memories (Hermes), and password stores (Vaultwarden) **MUST** maintain active automated snapshots.
 
+## ZFS Dataset Mount Ownership Contract
+
+To prevent systemd `.mount` units (generated from Disko `/etc/fstab` entries) from racing with `zfs-mount.service` (`zfs mount -a`) during stage-2 boot:
+
+- **Disko-Managed Datasets (`canmount = "noauto"`)**: All mounted pools and datasets declared in host `disk-config.nix` files **MUST** set `canmount = "noauto"` (via `rootFsOptions.canmount = "noauto"` and per-dataset `options.canmount = "noauto"`), preserving native `mountpoint` paths and `zfsutil` in `/etc/fstab` so older NixOS generations remain rollback-compatible and non-inheritable `canmount` does not affect child datasets.
+- **Stage-2 Ordering Defense-in-Depth**: `nix/modules/nixos/host-shared.nix` **MUST** order `systemd.services.zfs-mount.after` after all stage-2 ZFS `fileSystems` `.mount` units so hosts whose live ZFS properties have not yet been reconciled cannot fail `local-fs.target` on boot.
+

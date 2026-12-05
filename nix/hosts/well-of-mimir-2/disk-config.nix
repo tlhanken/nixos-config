@@ -79,6 +79,7 @@
         compression = "lz4";
         atime = "off";
         recordsize = "64K";
+        canmount = "noauto";
         "com.sun:auto-snapshot" = "true";
       };
       mountpoint = "/";
@@ -86,28 +87,38 @@
         nix = {
           type = "zfs_fs";
           mountpoint = "/nix";
-          options."com.sun:auto-snapshot" = "false";
+          options = {
+            canmount = "noauto";
+            "com.sun:auto-snapshot" = "false";
+          };
         };
         var = {
           type = "zfs_fs";
           mountpoint = "/var";
+          options.canmount = "noauto";
         };
         home = {
           type = "zfs_fs";
           mountpoint = "/home";
+          options.canmount = "noauto";
         };
         vault = {
           type = "zfs_fs";
           mountpoint = "/mnt/local/vault";
+          options.canmount = "noauto";
         };
         ai = {
           type = "zfs_fs";
           mountpoint = "/mnt/local/ai";
-          options."com.sun:auto-snapshot" = "false";
+          options = {
+            canmount = "noauto";
+            "com.sun:auto-snapshot" = "false";
+          };
         };
         appdata = {
           type = "zfs_fs";
           mountpoint = "/mnt/local/appdata";
+          options.canmount = "noauto";
         };
         reserved = {
           type = "zfs_fs";

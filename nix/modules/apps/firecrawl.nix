@@ -1,6 +1,20 @@
+# Firecrawl Web Scraping and Crawling Stack
+#
+# Upstream images: ghcr.io/firecrawl/*, docker.io/library/redis, docker.io/library/rabbitmq
+# Update image digests:
+#   Run: `just update-firecrawl` (alias: `just ufc`)
 { pkgs, ... }:
 let
   port = 3002;
+
+  # Pinned linux/amd64 OCI digests — updated via `scripts/update-firecrawl.sh`
+  images = {
+    playwright-service = "ghcr.io/firecrawl/playwright-service:latest@sha256:227ce3d8059173925a5a0697c63a1e947662cca934a609151651f578774edd5d";
+    redis              = "docker.io/library/redis:alpine@sha256:cce4ac3b0869ce89ce9e94fab437f323cf825e1fb66c42d4388f3068b94a46e1";
+    rabbitmq           = "docker.io/library/rabbitmq:3-management@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69";
+    nuq-postgres       = "ghcr.io/firecrawl/nuq-postgres:latest@sha256:ee267d9b736b15939c8306029d138ec98b38896bcdfb62f7aaa54f5118b61426";
+    api                = "ghcr.io/firecrawl/firecrawl:latest@sha256:c12694667c32a644f36bd195d2f856927bdf04d831eca8b07f8723fda47884e1";
+  };
 
   composeConfig = {
     name = "firecrawl";
@@ -13,7 +27,7 @@ let
 
     services = {
       playwright-service = {
-        image = "ghcr.io/firecrawl/playwright-service:latest";
+        image = images.playwright-service;
         environment = {
           PORT = "3000";
           BLOCK_MEDIA = "true";
@@ -29,7 +43,7 @@ let
       };
 
       redis = {
-        image = "redis:alpine";
+        image = images.redis;
         command = "redis-server --bind 0.0.0.0 --appendonly yes";
         networks = [ "firecrawl-network" ];
         volumes = [
@@ -39,7 +53,7 @@ let
       };
 
       rabbitmq = {
-        image = "rabbitmq:3-management";
+        image = images.rabbitmq;
         command = "rabbitmq-server";
         networks = [ "firecrawl-network" ];
         volumes = [
@@ -56,7 +70,7 @@ let
       };
 
       nuq-postgres = {
-        image = "ghcr.io/firecrawl/nuq-postgres:latest";
+        image = images.nuq-postgres;
         environment = {
           POSTGRES_USER = "postgres";
           POSTGRES_PASSWORD = "postgres";
@@ -77,7 +91,7 @@ let
       };
 
       api = {
-        image = "ghcr.io/firecrawl/firecrawl:latest";
+        image = images.api;
         command = "node dist/src/harness.js --start-docker";
         environment = {
           HOST = "0.0.0.0";

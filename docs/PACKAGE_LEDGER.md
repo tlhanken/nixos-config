@@ -20,6 +20,7 @@ This document serves as the canonical inventory of all packages and applications
 | **`gods-eye-view`** | [`nix/modules/apps/gods-eye-view.nix`](../nix/modules/apps/gods-eye-view.nix) | GitHub ([`bilawalsidhu/gods-eye-view`](https://github.com/bilawalsidhu/gods-eye-view)) | Git commit | Upstream `main` branch | `hash` (SRI), `npmDepsHash` | `just update-gods-eye-view` (`just ugev`) |
 | **`hermes-mod`** | [`nix/packages/hermes-mod.nix`](../nix/packages/hermes-mod.nix) | npm registry ([`hermes-mod`](https://www.npmjs.com/package/hermes-mod)) | npm release tarball | Latest npm release | tarball `hash` (sha256), `npmDepsHash`, `hermes-mod-package-lock.json` | `just update-hermes-mod` |
 | **`openrig`** | [`nix/packages/openrig.nix`](../nix/packages/openrig.nix) | npm registry ([`@openrig/cli`](https://www.npmjs.com/package/@openrig/cli)) | npm release tarball | Latest npm release | tarball `hash` (sha256), `npmDepsHash`, `openrig-package-lock.json` | `just update-openrig` (`just uorig`) |
+| **`firecrawl`** | [`nix/modules/apps/firecrawl.nix`](../nix/modules/apps/firecrawl.nix) | GHCR / Docker Hub (`ghcr.io/firecrawl/*`, `docker.io/library/redis`, `docker.io/library/rabbitmq`) | OCI image digest | `latest` / `alpine` / `3-management` (`linux/amd64`) | 5× `@sha256:...` image digests | `just update-firecrawl` (`just ufc`) |
 
 > **Note on Graduated & Flake-Managed Packages**:
 > - **`claude-code`**, **`claude-desktop`**, **`antigravity-cli`**, **`openspec`**, **`pi`**, **`qmd`**, and **`herdr`** (`herdr`, `herdr-app`, `herdr-core`) are tracked via `inputs.llm-agents` (`github:numtide/llm-agents.nix`, prebuilt via `https://cache.numtide.com`) in `flake.nix`. They are updated automatically in `flake.lock` via `just update` (`nix flake update`) and do not require out-of-flake ledger maintenance.
@@ -43,6 +44,7 @@ just update-apps  # alias: just ua
 just update-gods-eye-view  # alias: just ugev
 just update-hermes-mod
 just update-openrig        # alias: just uorig
+just update-firecrawl      # alias: just ufc
 ```
 
 ---

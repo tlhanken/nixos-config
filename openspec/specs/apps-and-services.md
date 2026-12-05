@@ -38,6 +38,7 @@ Establish capability standards, modular option contracts, and placement rules fo
   - **MUST** expose API on port `3002`.
   - **MUST** integrate with Hermes Agent as unified backend for both `web_search` and `web_extract`.
   - Operates as a headless backend service; **MUST NOT** be registered on the Fleet Dashboard (`homepage.nix`).
+  - All container images **MUST** be pinned by immutable `@sha256:` digest (for `linux/amd64`) and registered in `docs/PACKAGE_LEDGER.md` with automated digest updates via `scripts/update-firecrawl.sh` (`just update-firecrawl` / `just update`).
 
 ### 4. Fleet Dashboard (`homepage.nix`)
 - **Capability**: Single-pane-of-glass dashboard displaying status and links for all hosted services across the fleet.

@@ -96,9 +96,15 @@ update-hermes-mod:
 update-openrig:
     @./scripts/update-openrig.sh
 
+# Update Firecrawl Docker image digests to latest upstream releases
+[group("Apps")]
+update-firecrawl:
+    @./scripts/update-firecrawl.sh
+
 alias rs := rekey-secrets
 alias es := edit-secret
 alias ugev := update-gods-eye-view
 alias uorig := update-openrig
+alias ufc := update-firecrawl
 alias uf := update-flake
 alias ua := update-apps

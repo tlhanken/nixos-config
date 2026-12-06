@@ -57,6 +57,16 @@ in
   # ============================================================================
   boot.kernelModules = [ "kvm-amd" ];
 
+  # Cap ZFS ARC at 8 GiB (96 GiB total RAM, striped NVMe RAID-0) so local LLM
+  # weights/KV cache and Docker/AI containers retain ~88 GiB without ARC contention.
+  boot.kernelParams = [ "zfs.zfs_arc_max=8589934592" ];
+
+  # Allow Radeon 780M (gfx1103) to dynamically allocate up to 64 GiB of unified RAM via TTM/GTT
+  # (64 GiB = 64 * 262144 4KiB pages; page_pool_size left default to avoid pinning idle RAM).
+  boot.extraModprobeConfig = ''
+    options ttm pages_limit=16777216
+  '';
+
   # ============================================================================
   # Storage — NAS for the fleet
   # ============================================================================
@@ -128,6 +138,8 @@ in
     enable = true;
     port = 3030;
   };
+
+  environment.systemPackages = [ pkgs.amdgpu_top ];
 
   # ============================================================================
   # Desktop

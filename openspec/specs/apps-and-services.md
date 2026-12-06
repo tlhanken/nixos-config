@@ -60,6 +60,9 @@ Establish capability standards, modular option contracts, and placement rules fo
 - **Contract**:
   - State and application metadata **MUST** live on `/mnt/local/appdata/ollama`.
   - LLM weights **MUST** be stored on the shared AI dataset (`/mnt/ai/models/llm`).
+  - **MUST** run `ollama-bin` (`>= 0.40.21`, registered in `docs/PACKAGE_LEDGER.md` with automated updates via `scripts/update-ollama.sh`) with Vulkan acceleration (`OLLAMA_VULKAN=1`), `video`/`render` group access, and `after`/`requires` ordering on `mnt-ai.mount`.
+  - **MUST** configure flash attention (`OLLAMA_FLASH_ATTENTION=1`), `q8_0` KV cache (`OLLAMA_KV_CACHE_TYPE=q8_0`), `204800` default context length, `OLLAMA_NUM_PARALLEL=2`, and `OLLAMA_KEEP_ALIVE=15m`.
+  - **MUST** declaratively preload `qwen4:35b-a3b`, `gemma4:e2b-it-qat`, and `gemma4:e4b-it-qat` via `services.ollama.loadModels` (`syncModels = false`).
 
 ### 8. Web Chat Interface (`open-webui.nix`)
 - **Capability**: Provides a web interface for interacting with local LLMs hosted on Ollama.

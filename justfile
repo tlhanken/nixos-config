@@ -101,10 +101,16 @@ update-openrig:
 update-firecrawl:
     @./scripts/update-firecrawl.sh
 
+# Update Ollama prebuilt binary to latest upstream release
+[group("Apps")]
+update-ollama:
+    @./scripts/update-ollama.sh
+
 alias rs := rekey-secrets
 alias es := edit-secret
 alias ugev := update-gods-eye-view
 alias uorig := update-openrig
 alias ufc := update-firecrawl
+alias uol := update-ollama
 alias uf := update-flake
 alias ua := update-apps

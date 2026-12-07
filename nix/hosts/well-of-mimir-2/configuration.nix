@@ -36,6 +36,7 @@ in
     inputs.self.modules.apps.gods-eye-view
     inputs.self.modules.apps.firecrawl
     inputs.self.modules.apps.openrig
+    inputs.self.modules.apps.paperless
   ];
 
   # ============================================================================

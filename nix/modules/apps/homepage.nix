@@ -104,6 +104,13 @@ in
               icon = "mdi-earth";
             };
           }
+          {
+            "Paperless-ngx" = {
+              href = "http://${net.hosts.well-of-mimir-2.magicDns}:28981";
+              description = "Document management & OCR";
+              icon = "paperless-ngx.png";
+            };
+          }
         ];
       }
       {

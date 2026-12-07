@@ -42,7 +42,7 @@ Establish capability standards, modular option contracts, and placement rules fo
 
 ### 4. Fleet Dashboard (`homepage.nix`)
 - **Capability**: Single-pane-of-glass dashboard displaying status and links for all hosted services across the fleet.
-- **Contract**: **MUST** dynamically expose active services (ComfyUI, Forgejo, Hermes, Immich, Jellyfin, Ollama / Open-WebUI, Vaultwarden, IT-Tools, God's Eye View).
+- **Contract**: **MUST** dynamically expose active services (ComfyUI, Forgejo, Hermes, Immich, Jellyfin, Ollama / Open-WebUI, Vaultwarden, IT-Tools, God's Eye View, OpenRig, Paperless-ngx).
 
 ### 5. Password Management (`vaultwarden.nix`)
 - **Capability**: Bitwarden-compatible password vault server.
@@ -103,5 +103,14 @@ Establish capability standards, modular option contracts, and placement rules fo
   - Service user **MUST** be a member of the `kvm` group for hardware-accelerated Gondolin micro-VM sandboxing via `/dev/kvm`.
   - **MUST** expose HTTP web dashboard and RPC control plane on port `3030`.
   - **MUST** ingest agenix AI API keys via `EnvironmentFile` when available.
+  - **MUST** be registered on the Fleet Dashboard (`homepage.nix`).
+
+### 12. Document Management & OCR (`paperless.nix`)
+- **Capability**: Provides document archiving, OCR indexing, and full-text search via Paperless-ngx.
+- **Contract**:
+  - **MUST** be deployed on host `well-of-mimir-2`.
+  - State, archived media, and public consume drop directory **MUST** reside under `/mnt/local/appdata/paperless`.
+  - **MUST** be backed by local PostgreSQL (`database.createLocally = true`) and a dedicated Paperless Redis server.
+  - **MUST** expose HTTP web UI on port `28981` with `PAPERLESS_URL` and `PAPERLESS_CSRF_TRUSTED_ORIGINS` configured for Tailscale access.
   - **MUST** be registered on the Fleet Dashboard (`homepage.nix`).
 

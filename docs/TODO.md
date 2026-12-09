@@ -51,6 +51,30 @@ Tracked improvements not yet implemented.
   - `sudo tailscale up --force-reauth --advertise-tags= --ssh` (or remove `sleipnir` in Admin Console → Machines, `sudo tailscale logout`, then `sudo tailscale up --ssh`)
   - Verify `tailscale file cp --targets` lists `Pixel 11 Pro` / `well-of-mimir-2` and verify `tailscale ip -4` matches `nix/lib/network.nix` (`100.109.178.115`)
 
+## New Services (`well-of-mimir-2`)
+
+- [ ] **Home Assistant**: Deploy native `services.home-assistant` (or container if HACS/add-ons are needed), register on Homepage, and expose its built-in MCP server endpoint
+- [ ] **Book / Library Server**: Deploy `services.calibre-web` / `calibre-server` (or `kavita` / `audiobookshelf`) on `well-of-mimir-2`, and register on Homepage
+- [ ] **Localhost Wikipedia (Kiwix)**: Deploy `kiwix-serve` (`nixpkgs`) serving an offline English Wikipedia `.zim` dump on `/mnt/local`, and register on Homepage
+- [ ] **Unsloth Server**: Deploy Unsloth server on `well-of-mimir-2` and register on Homepage
+
+## New Desktop Apps (`sleipnir`)
+
+- [ ] **Unsloth Desktop**: Install/package Unsloth Desktop on `sleipnir`
+- [ ] **ArtCraft Apps**: Install/package ArtCraft apps (e.g., via `profile-art.nix`)
+
+## Open WebUI & MCP Context Integrations (`well-of-mimir-2`)
+
+- [ ] **Initial Admin Account & OpenRouter Backend**: Sign up as first user at `http://well-of-mimir-2.fenrir-altered.ts.net:8080` (auto-Admin) and configure OpenRouter (`https://openrouter.ai/api/v1`) with an `sk-or-...` key (via Admin Panel → Settings → Connections with optional `openrouter` prefix, or declaratively in `open-webui.nix`) alongside local Ollama models
+- [ ] **MCP / Tool Server Integration (`mcpo` + Streamable HTTP)**: Deploy a declarative `mcpo` systemd service on `well-of-mimir-2` (plus native Streamable HTTP MCP where supported) and register it in Open WebUI (`Admin Panel → Settings → External Tools`) so local (`qwen4:35b-a3b`) and OpenRouter models can query:
+  - Paperless-ngx documents (`well-of-mimir-2:28981`)
+  - Hermes / Muninn notes (`/mnt/local/appdata/hermes/workspace/wiki`)
+  - Jellyfin media server (`galar:8096`)
+  - Book server (Calibre / Kavita)
+  - Localhost Wikipedia (Kiwix)
+  - Home Assistant (built-in MCP server)
+
 ## Maintenance & Insecure Packages
 
+- [ ] Retire `ollama-bin` bridge package once `nixpkgs-unstable` ships `ollama-vulkan >= 0.40.21` (switch `nix/modules/apps/ollama.nix` back to `nixpkgs-unstable`'s `ollama-vulkan` and remove `nix/packages/ollama-bin.nix`, `scripts/update-ollama.sh`, `update-ollama`/`uol` in `justfile`, call in `scripts/update-apps.sh`, and `docs/PACKAGE_LEDGER.md` entry; see `openspec/changes/015-local-llm-ollama-vulkan/tasks.md`)
 - [x] Audit and remove `nixpkgs.config.permittedInsecurePackages` (`docker-28.5.2`, `electron-39.8.10`) in `nix/modules/nixos/host-shared.nix` and `profile-ai-unstable.nix` (resolved with Docker 29 and Electron 41)

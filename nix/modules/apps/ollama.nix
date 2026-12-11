@@ -21,6 +21,7 @@ in {
     models = lib.mkIf ai.enable "${ai.mountPoint}/models/llm";
     environmentVariables = {
       OLLAMA_VULKAN = "1";
+      OLLAMA_IGPU_ENABLE = "1";
       OLLAMA_FLASH_ATTENTION = "1";
       OLLAMA_KV_CACHE_TYPE = "q8_0";
       OLLAMA_CONTEXT_LENGTH = "204800";

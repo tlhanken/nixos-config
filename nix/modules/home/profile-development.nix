@@ -11,6 +11,7 @@ in {
     unstable.code-cursor-fhs
     (unstable.antigravity-ide-fhs or unstable.antigravity-fhs)
     unstable.lmstudio
+    unstable.unsloth-desktop
 
     nodejs
     python3

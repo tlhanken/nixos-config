@@ -60,7 +60,7 @@ Tracked improvements not yet implemented.
 
 ## New Desktop Apps (`sleipnir`)
 
-- [ ] **Unsloth Desktop**: Install/package Unsloth Desktop on `sleipnir`
+- [x] **Unsloth Desktop**: Install/package Unsloth Desktop on `sleipnir` (added to `nix/modules/home/profile-development.nix` from `nixpkgs-unstable`)
 - [ ] **ArtCraft Apps**: Install/package ArtCraft apps (e.g., via `profile-art.nix`)
 
 ## Open WebUI & MCP Context Integrations (`well-of-mimir-2`)

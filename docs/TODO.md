@@ -1,16 +1,21 @@
 # Configuration backlog
 
-Tracked improvements not yet implemented.
+Tracked improvements not yet implemented. For per-service initial account creation, onboarding, and API keys, see [SERVICE_SETUP_TODO.md](./SERVICE_SETUP_TODO.md).
 
 ## Security (circle back)
 
 - [ ] Move `hashedPassword` values from host `configuration.nix` into agenix secrets
 - [ ] Move SSH `authorizedKeys` from plaintext config into agenix (root and user keys)
 
-## AI stack on sleipnir (re-enable when ready)
+## AI stack on `well-of-mimir-2`
 
-- [ ] `inputs.self.modules.apps.ollama` (models → `/mnt/ai/models/llm` via `my.mounts.ai` — hosted on `well-of-mimir-2` for now)
-- [ ] `inputs.self.modules.apps.open-webui` (hosted on `well-of-mimir-2` for now)
+- [x] **Ollama (`well-of-mimir-2`)**: Deployed `ollama-bin` `v0.40.21` with Vulkan iGPU enabled (`OLLAMA_VULKAN=1`, `OLLAMA_IGPU_ENABLE=1`), `66.0 GiB` Radeon 780M VRAM/GTT (`ttm.pages_limit` 64 GiB), `8 GiB` ZFS ARC cap, and `qwen4:35b-a3b`, `gemma4:e2b-it-qat`, `gemma4:e4b-it-qat` preloaded on `/mnt/ai/models/llm`
+- [x] **Open WebUI (`well-of-mimir-2`)**: Service deployed on `:8080` and wired to `http://127.0.0.1:11434` (initial admin signup & OpenRouter setup tracked in [SERVICE_SETUP_TODO.md](./SERVICE_SETUP_TODO.md); MCP integrations tracked below)
+
+## AI stack on sleipnir (re-enable locally when ready)
+
+- [ ] `inputs.self.modules.apps.ollama` (optional local workstation runner; currently hosted on `well-of-mimir-2`)
+- [ ] `inputs.self.modules.apps.open-webui` (optional local workstation UI; currently hosted on `well-of-mimir-2`)
 - [x] `inputs.self.modules.apps.comfyui` on sleipnir (requires `nix-comfyui` input)
 - [x] `my.mounts.ai` — `/mnt/ai` shared store (galar local, sleipnir NFS)
 
@@ -29,7 +34,7 @@ Tracked improvements not yet implemented.
 
 ## God's Eye View (`well-of-mimir-2`)
 
-- [ ] Add optional API keys for extended intelligence tools:
+- [ ] Add optional API keys for extended intelligence tools (also tracked in [SERVICE_SETUP_TODO.md](./SERVICE_SETUP_TODO.md)):
   - `just edit-secret gods-eye-view-secrets` (alias `just es gods-eye-view-secrets`)
   - Variables to add when keys are acquired:
     - `GOOGLE_MAPS_API_KEY`: Photorealistic 3D Earth globe tiles
@@ -53,9 +58,12 @@ Tracked improvements not yet implemented.
 
 ## New Services (`well-of-mimir-2`)
 
-- [ ] **Home Assistant**: Deploy native `services.home-assistant` (or container if HACS/add-ons are needed), register on Homepage, and expose its built-in MCP server endpoint
-- [ ] **Book / Library Server**: Deploy `services.calibre-web` / `calibre-server` (or `kavita` / `audiobookshelf`) on `well-of-mimir-2`, and register on Homepage
-- [ ] **Localhost Wikipedia (Kiwix)**: Deploy `kiwix-serve` (`nixpkgs`) serving an offline English Wikipedia `.zim` dump on `/mnt/local`, and register on Homepage
+- [ ] **Home Assistant**: Deploy native `services.home-assistant` using `pkgsUnstable.home-assistant` (`2026.10.4` in `nixpkgs-unstable`, vs `2025.11.3` in `nixos-25.11`; both include the built-in `mcp_server` component at `/api/mcp`) on port `8123` with `/mnt/local/appdata/home-assistant` and `configWritable = true` (only switch to OCI container if unpackaged HACS/add-ons are needed), and register on Homepage
+- [ ] **Book / Library Server**: Choose and deploy one native `nixos-25.11` NixOS service on `well-of-mimir-2` and register on Homepage:
+  - `services.calibre-web` (`0.6.25`, port `8083`, supports Kindle/Kobo sync, upload, and `calibre` `8.14.0` ebook conversion; requires bootstrapping `metadata.db`)
+  - `services.kavita` (`0.8.7`, port `5000`, folder-based scanner for EPUB/PDF/manga/comics; requires 512-bit `tokenKeyFile` via agenix)
+  - `services.audiobookshelf` (`2.34.0`, best if primary focus is audiobooks/podcasts)
+- [ ] **Localhost Wikipedia (Kiwix)**: Create custom systemd service (`nix/modules/apps/kiwix.nix`) using `kiwix-tools` (`3.7.0` stable / `3.8.2` unstable; no upstream NixOS module exists) serving offline `.zim` dumps from `/mnt/local/kiwix` (e.g. `wikipedia_en_all_maxi` ~110 GB with images or `nopic` ~55–60 GB; exclude from ZFS snapshots) on port `8084`, and register on Homepage
 - [ ] **Unsloth Server**: Deploy Unsloth server on `well-of-mimir-2` and register on Homepage
 
 ## New Desktop Apps (`sleipnir`)
@@ -65,7 +73,7 @@ Tracked improvements not yet implemented.
 
 ## Open WebUI & MCP Context Integrations (`well-of-mimir-2`)
 
-- [ ] **Initial Admin Account & OpenRouter Backend**: Sign up as first user at `http://well-of-mimir-2.fenrir-altered.ts.net:8080` (auto-Admin) and configure OpenRouter (`https://openrouter.ai/api/v1`) with an `sk-or-...` key (via Admin Panel → Settings → Connections with optional `openrouter` prefix, or declaratively in `open-webui.nix`) alongside local Ollama models
+- [ ] **Initial Admin Account & OpenRouter Backend**: Tracked in [SERVICE_SETUP_TODO.md](./SERVICE_SETUP_TODO.md) — sign up as first user at `http://well-of-mimir-2.fenrir-altered.ts.net:8080` (auto-Admin), verify Vulkan `qwen4:35b-a3b` / `gemma4`, and configure OpenRouter (`https://openrouter.ai/api/v1`) alongside local Ollama models
 - [ ] **MCP / Tool Server Integration (`mcpo` + Streamable HTTP)**: Deploy a declarative `mcpo` systemd service on `well-of-mimir-2` (plus native Streamable HTTP MCP where supported) and register it in Open WebUI (`Admin Panel → Settings → External Tools`) so local (`qwen4:35b-a3b`) and OpenRouter models can query:
   - Paperless-ngx documents (`well-of-mimir-2:28981`)
   - Hermes / Muninn notes (`/mnt/local/appdata/hermes/workspace/wiki`)

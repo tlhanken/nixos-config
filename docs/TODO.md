@@ -56,14 +56,11 @@ Tracked improvements not yet implemented. For per-service initial account creati
   - `sudo tailscale up --force-reauth --advertise-tags= --ssh` (or remove `sleipnir` in Admin Console → Machines, `sudo tailscale logout`, then `sudo tailscale up --ssh`)
   - Verify `tailscale file cp --targets` lists `Pixel 11 Pro` / `well-of-mimir-2` and verify `tailscale ip -4` matches `nix/lib/network.nix` (`100.109.178.115`)
 
-## New Services (`well-of-mimir-2`)
+## New Services (`well-of-mimir-2` & `galar`)
 
-- [ ] **Home Assistant**: Deploy native `services.home-assistant` using `pkgsUnstable.home-assistant` (`2026.10.4` in `nixpkgs-unstable`, vs `2025.11.3` in `nixos-25.11`; both include the built-in `mcp_server` component at `/api/mcp`) on port `8123` with `/mnt/local/appdata/home-assistant` and `configWritable = true` (only switch to OCI container if unpackaged HACS/add-ons are needed), and register on Homepage
-- [ ] **Book / Library Server**: Choose and deploy one native `nixos-25.11` NixOS service on `well-of-mimir-2` and register on Homepage:
-  - `services.calibre-web` (`0.6.25`, port `8083`, supports Kindle/Kobo sync, upload, and `calibre` `8.14.0` ebook conversion; requires bootstrapping `metadata.db`)
-  - `services.kavita` (`0.8.7`, port `5000`, folder-based scanner for EPUB/PDF/manga/comics; requires 512-bit `tokenKeyFile` via agenix)
-  - `services.audiobookshelf` (`2.34.0`, best if primary focus is audiobooks/podcasts)
-- [ ] **Localhost Wikipedia (Kiwix)**: Create custom systemd service (`nix/modules/apps/kiwix.nix`) using `kiwix-tools` (`3.7.0` stable / `3.8.2` unstable; no upstream NixOS module exists) serving offline `.zim` dumps from `/mnt/local/kiwix` (e.g. `wikipedia_en_all_maxi` ~110 GB with images or `nopic` ~55–60 GB; exclude from ZFS snapshots) on port `8084`, and register on Homepage
+- [x] **Home Assistant**: Deployed native `services.home-assistant` (`nix/modules/apps/home-assistant.nix`) on `well-of-mimir-2` (`:8123`, `/mnt/local/appdata/home-assistant`, `configWritable = true`, `mcp_server` enabled) and registered on Homepage (initial onboarding tracked in [SERVICE_SETUP_TODO.md](./SERVICE_SETUP_TODO.md))
+- [x] **Book / Library Server**: Deployed native `services.calibre-web` (`nix/modules/apps/calibre-web.nix`) on `galar` (`:8083`, `/mnt/local/media/Books/Calibre`, `/mnt/local/appdata/calibre-web`, `calibre-ingest` CLI + `just calibre-ingest`) and registered on Homepage (initial import & password change tracked in [SERVICE_SETUP_TODO.md](./SERVICE_SETUP_TODO.md))
+- [x] **Localhost Wikipedia (Kiwix)**: Deployed `kiwix-serve` (`nix/modules/apps/kiwix.nix`, `nixpkgs-unstable` `kiwix-tools` `3.8.2`) on `well-of-mimir-2` (`:8084`) serving `wikipedia_en_all_maxi` from non-snapshotted `zroot/bulk` (`/mnt/local/bulk/kiwix`) with monthly `kiwix-update.timer` + `just kiwix-update`, and registered on Homepage (dataset creation & initial pull tracked in [SERVICE_SETUP_TODO.md](./SERVICE_SETUP_TODO.md))
 - [ ] **Unsloth Server**: Deploy Unsloth server on `well-of-mimir-2` and register on Homepage
 
 ## New Desktop Apps (`sleipnir`)

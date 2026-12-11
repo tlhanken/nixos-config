@@ -22,6 +22,8 @@
     inputs.self.modules.common.common
     # Jellyfin: media server — stays on galar
     inputs.self.modules.apps.jellyfin
+    # Calibre-Web: e-book server — local disk on galar alongside /mnt/local/media/Books
+    inputs.self.modules.apps.calibre-web
   ];
 
   # Desktop session: cinnamon or gnome

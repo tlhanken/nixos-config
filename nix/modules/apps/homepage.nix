@@ -25,6 +25,24 @@ in
       color = "slate";
       headerStyle = "clean";
       hideVersion = true;
+      layout = {
+        "Media" = {
+          style = "column";
+          icon = "mdi-play-box-multiple";
+        };
+        "Home & Personal" = {
+          style = "column";
+          icon = "mdi-home-account";
+        };
+        "Dev, Tools & Reference" = {
+          style = "column";
+          icon = "mdi-wrench";
+        };
+        "AI & Agents" = {
+          style = "column";
+          icon = "mdi-robot";
+        };
+      };
     };
 
     widgets = [
@@ -65,15 +83,29 @@ in
               icon = "immich.png";
             };
           }
+          {
+            "Calibre-Web" = {
+              href = "http://${net.hosts.galar.magicDns}:8083";
+              description = "E-book library";
+              icon = "calibre-web.png";
+            };
+          }
         ];
       }
       {
-        "Tools" = [
+        "Home & Personal" = [
           {
-            "Forgejo" = {
-              href = "http://${net.hosts.well-of-mimir-2.magicDns}:3000";
-              description = "Git service & code hosting";
-              icon = "forgejo.png";
+            "Home Assistant" = {
+              href = "http://${net.hosts.well-of-mimir-2.magicDns}:8123";
+              description = "Home automation";
+              icon = "home-assistant.png";
+            };
+          }
+          {
+            "Paperless-ngx" = {
+              href = "http://${net.hosts.well-of-mimir-2.magicDns}:28981";
+              description = "Document management & OCR";
+              icon = "paperless-ngx.png";
             };
           }
           {
@@ -90,11 +122,29 @@ in
               icon = "nextcloud.png";
             };
           }
+        ];
+      }
+      {
+        "Dev, Tools & Reference" = [
+          {
+            "Forgejo" = {
+              href = "http://${net.hosts.well-of-mimir-2.magicDns}:3000";
+              description = "Git service & code hosting";
+              icon = "forgejo.png";
+            };
+          }
           {
             "IT Tools" = {
               href = "http://${net.hosts.well-of-mimir-2.magicDns}:8400";
               description = "Developer utilities";
               icon = "it-tools.png";
+            };
+          }
+          {
+            "Wikipedia (Kiwix)" = {
+              href = "http://${net.hosts.well-of-mimir-2.magicDns}:8084";
+              description = "Offline English Wikipedia";
+              icon = "kiwix.png";
             };
           }
           {
@@ -104,29 +154,15 @@ in
               icon = "mdi-earth";
             };
           }
-          {
-            "Paperless-ngx" = {
-              href = "http://${net.hosts.well-of-mimir-2.magicDns}:28981";
-              description = "Document management & OCR";
-              icon = "paperless-ngx.png";
-            };
-          }
         ];
       }
       {
-        "AI" = [
+        "AI & Agents" = [
           {
             "Open-WebUI" = {
               href = "http://${net.hosts.well-of-mimir-2.magicDns}:8080";
               description = "LLM Chat Interface";
               icon = "open-webui.png";
-            };
-          }
-          {
-            "ComfyUI" = {
-              href = "http://${net.hosts.well-of-mimir-2.magicDns}:8188";
-              description = "Stable Diffusion UI";
-              icon = "comfyui.png";
             };
           }
           {
@@ -141,6 +177,13 @@ in
               href = "http://${net.hosts.well-of-mimir-2.magicDns}:3030";
               description = "Multi-Agent Coordination Daemon";
               icon = "mdi-account-group";
+            };
+          }
+          {
+            "ComfyUI" = {
+              href = "http://${net.hosts.well-of-mimir-2.magicDns}:8188";
+              description = "Stable Diffusion UI";
+              icon = "comfyui.png";
             };
           }
         ];

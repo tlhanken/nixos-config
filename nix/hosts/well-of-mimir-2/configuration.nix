@@ -37,6 +37,8 @@ in
     inputs.self.modules.apps.firecrawl
     inputs.self.modules.apps.openrig
     inputs.self.modules.apps.paperless
+    inputs.self.modules.apps.home-assistant
+    inputs.self.modules.apps.kiwix
   ];
 
   # ============================================================================

@@ -120,6 +120,15 @@
           mountpoint = "/mnt/local/appdata";
           options.canmount = "noauto";
         };
+        bulk = {
+          type = "zfs_fs";
+          mountpoint = "/mnt/local/bulk";
+          options = {
+            canmount = "noauto";
+            "com.sun:auto-snapshot" = "false";
+            recordsize = "1M";
+          };
+        };
         reserved = {
           type = "zfs_fs";
           options.refreservation = "10G";

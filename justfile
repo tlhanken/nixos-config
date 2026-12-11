@@ -106,6 +106,16 @@ update-firecrawl:
 update-ollama:
     @./scripts/update-ollama.sh
 
+# Import e-books from galar's Inbox (or custom path) into Calibre-Web
+[group("Apps")]
+calibre-ingest path="/mnt/local/media/Books/Inbox":
+    ssh root@galar.fenrir-altered.ts.net calibre-ingest {{path}}
+
+# Trigger offline English Wikipedia ZIM download/update on well-of-mimir-2
+[group("Apps")]
+kiwix-update:
+    ssh root@well-of-mimir-2.fenrir-altered.ts.net systemctl start --no-block kiwix-update.service && echo "Started kiwix-update.service on well-of-mimir-2 (monitor with: ssh root@well-of-mimir-2.fenrir-altered.ts.net journalctl -fu kiwix-update.service)"
+
 alias rs := rekey-secrets
 alias es := edit-secret
 alias ugev := update-gods-eye-view

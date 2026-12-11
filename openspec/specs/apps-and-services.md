@@ -5,7 +5,7 @@ Establish capability standards, modular option contracts, and placement rules fo
 
 ## Workload Placement Invariants
 - **High-Compute & AI Services**: **MUST** be deployed on host `well-of-mimir-2`.
-- **Media Streaming**: **MUST** be deployed on host `galar`.
+- **Media Streaming & E-Book Libraries**: **MUST** be deployed on host `galar` (where `/mnt/local/media` resides locally).
 - **Local Desktop Applications**: **MUST** be packaged for workstation `sleipnir`.
 - **Central Portal & Reverse Proxy**: **MUST** run on `well-of-mimir-2` to unify service ingress over Tailscale.
 
@@ -42,7 +42,7 @@ Establish capability standards, modular option contracts, and placement rules fo
 
 ### 4. Fleet Dashboard (`homepage.nix`)
 - **Capability**: Single-pane-of-glass dashboard displaying status and links for all hosted services across the fleet.
-- **Contract**: **MUST** dynamically expose active services (ComfyUI, Forgejo, Hermes, Immich, Jellyfin, Ollama / Open-WebUI, Vaultwarden, IT-Tools, God's Eye View, OpenRig, Paperless-ngx).
+- **Contract**: **MUST** dynamically expose active services (ComfyUI, Forgejo, Hermes, Immich, Jellyfin, Calibre-Web, Ollama / Open-WebUI, Vaultwarden, IT-Tools, God's Eye View, OpenRig, Paperless-ngx, Home Assistant, Wikipedia / Kiwix).
 
 ### 5. Password Management (`vaultwarden.nix`)
 - **Capability**: Bitwarden-compatible password vault server.
@@ -113,4 +113,28 @@ Establish capability standards, modular option contracts, and placement rules fo
   - **MUST** be backed by local PostgreSQL (`database.createLocally = true`) and a dedicated Paperless Redis server.
   - **MUST** expose HTTP web UI on port `28981` with `PAPERLESS_URL` and `PAPERLESS_CSRF_TRUSTED_ORIGINS` configured for Tailscale access.
   - **MUST** be registered on the Fleet Dashboard (`homepage.nix`).
+
+### 13. Home Automation (`home-assistant.nix`)
+- **Capability**: Provides local smart home orchestration and built-in MCP server endpoint via native Home Assistant.
+- **Contract**:
+  - **MUST** be deployed on host `well-of-mimir-2`.
+  - State and editable configuration **MUST** reside under `/mnt/local/appdata/home-assistant` with `configWritable = true`.
+  - **MUST** enable `mcp_server` (`extraComponents`) to expose `/api/mcp` for Open WebUI / Hermes integrations.
+  - **MUST** expose HTTP web UI on port `8123` and be registered on the Fleet Dashboard (`homepage.nix`).
+
+### 14. E-Book Library Server (`calibre-web.nix`)
+- **Capability**: Provides Calibre-backed e-book browsing, web reading, metadata management, format conversion, and e-reader sync.
+- **Contract**:
+  - **MUST** be deployed on host `galar` where `/mnt/local/media/Books` resides locally to avoid SQLite-over-NFS locking hazards on `metadata.db`.
+  - Application state (`app.db`) **MUST** live on `/mnt/local/appdata/calibre-web`, and the managed Calibre library **MUST** reside at `/mnt/local/media/Books/Calibre`.
+  - **MUST** initialize `metadata.db` (`calibre-library-init.service`) before starting `calibre-web.service` and provide a manual `calibre-ingest` helper watching `/mnt/local/media/Books/Inbox`.
+  - **MUST** expose HTTP web UI on port `8083` and be registered on the Fleet Dashboard (`homepage.nix`).
+
+### 15. Offline Wikipedia & Knowledge Server (`kiwix.nix`)
+- **Capability**: Serves offline ZIM archives (English Wikipedia `wikipedia_en_all_maxi`) via `kiwix-serve` (`kiwix-tools` from `nixpkgs-unstable`).
+- **Contract**:
+  - **MUST** be deployed on host `well-of-mimir-2`.
+  - Bulk `.zim` files **MUST** reside on `/mnt/local/bulk/kiwix` (`zroot/bulk`, `com.sun:auto-snapshot = false`) and regenerate `library.xml` cleanly on startup (`kiwix-rebuild-library`).
+  - **MUST** provide `kiwix-update` + monthly `kiwix-update.timer` using resumable `aria2c` downloads and SHA-256 verification.
+  - **MUST** expose HTTP web UI on port `8084` and be registered on the Fleet Dashboard (`homepage.nix`).
 

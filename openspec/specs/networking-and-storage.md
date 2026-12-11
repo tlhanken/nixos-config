@@ -50,6 +50,7 @@ Fleet hosts running ZFS enable automated snapshots via `services.zfs.autoSnapsho
 - **Deterministic Stores (`/nix`)**: Nix derivations are reproducible from source flakes. Auto-snapshots **MUST NOT** be enabled to prevent defeating `nix-collect-garbage`.
 - **Media Libraries (`my.mounts.media` on `galar`)**: Bulk video and music assets **MUST NOT** be automatically snapshotted to avoid churn and lockup of storage during high-volume downloads or transcoding.
 - **AI Model Weights (`my.mounts.ai` on `well-of-mimir-2`)**: Multi-gigabyte LLM and diffusion model weights **MUST NOT** be automatically snapshotted so deleted models can immediately reclaim NVMe disk space.
+- **Bulk Reproducible Archives (`/mnt/local/bulk` / `zroot/bulk` on `well-of-mimir-2`)**: Large reproducible archives such as offline Wikipedia `.zim` dumps (`/mnt/local/bulk/kiwix`) **MUST NOT** be automatically snapshotted (`com.sun:auto-snapshot = false`, `recordsize = 1M`) so monthly archive replacements reclaim space immediately.
 
 ### 2. Opt-In & Inherited Datasets (`com.sun:auto-snapshot = true`)
 - **System Configuration (`/`)**: Root filesystem snapshots provide fast rollback against failed updates or breaking system changes.

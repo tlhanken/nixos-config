@@ -42,7 +42,9 @@ Establish capability standards, modular option contracts, and placement rules fo
 
 ### 4. Fleet Dashboard (`homepage.nix`)
 - **Capability**: Single-pane-of-glass dashboard displaying status and links for all hosted services across the fleet.
-- **Contract**: **MUST** dynamically expose active services (ComfyUI, Forgejo, Hermes, Immich, Jellyfin, Calibre-Web, Ollama / Open-WebUI, Vaultwarden, IT-Tools, God's Eye View, OpenRig, Paperless-ngx, Home Assistant, Wikipedia / Kiwix).
+- **Contract**:
+  - **MUST** dynamically expose active services (ComfyUI, Forgejo, Hermes, Immich, Jellyfin, Calibre-Web, Ollama / Open-WebUI, Vaultwarden, IT-Tools, God's Eye View, OpenRig, Paperless-ngx, Home Assistant, Wikipedia / Kiwix).
+  - **MUST** report ZFS-aware host disk usage (`bbytes` binary units, recursive pool usage via `zfs list`).
 
 ### 5. Password Management (`vaultwarden.nix`)
 - **Capability**: Bitwarden-compatible password vault server.
@@ -60,7 +62,7 @@ Establish capability standards, modular option contracts, and placement rules fo
 - **Contract**:
   - State and application metadata **MUST** live on `/mnt/local/appdata/ollama`.
   - LLM weights **MUST** be stored on the shared AI dataset (`/mnt/ai/models/llm`).
-  - **MUST** run `ollama-bin` (`>= 0.40.21`, registered in `docs/PACKAGE_LEDGER.md` with automated updates via `scripts/update-ollama.sh`) with Vulkan integrated GPU acceleration (`OLLAMA_VULKAN=1`, `OLLAMA_IGPU_ENABLE=1`), `video`/`render` group access, and `after`/`requires` ordering on `mnt-ai.mount`.
+  - **MUST** run `ollama-vulkan` (`>= 0.40.21` from `nixpkgs-unstable`) with Vulkan integrated GPU acceleration (`OLLAMA_VULKAN=1`, `OLLAMA_IGPU_ENABLE=1`), `video`/`render` group access, and `after`/`requires` ordering on `mnt-ai.mount`.
   - **MUST** configure flash attention (`OLLAMA_FLASH_ATTENTION=1`), `q8_0` KV cache (`OLLAMA_KV_CACHE_TYPE=q8_0`), `204800` default context length, `OLLAMA_NUM_PARALLEL=2`, and `OLLAMA_KEEP_ALIVE=15m`.
   - **MUST** declaratively preload `qwen4:35b-a3b`, `gemma4:e2b-it-qat`, and `gemma4:e4b-it-qat` via `services.ollama.loadModels` (`syncModels = false`).
 

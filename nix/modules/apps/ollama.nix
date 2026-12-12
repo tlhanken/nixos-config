@@ -1,9 +1,6 @@
-{config, pkgs, lib, ...}: let
+{config, pkgs, lib, inputs, ...}: let
   ai = config.my.mounts.ai;
-  # TODO: Once nixpkgs-unstable ships `ollama-vulkan >= 0.40.21` (needed for qwen4:35b-a3b),
-  # switch `services.ollama.package` to `inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ollama-vulkan`
-  # (adding `inputs` back to module args) and remove `nix/packages/ollama-bin.nix` + its updater/ledger entry.
-  ollamaBin = pkgs.callPackage ../../packages/ollama-bin.nix { };
+  ollamaPkg = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ollama-vulkan;
 in {
   users.users.ollama = {
     isSystemUser = true;
@@ -14,7 +11,7 @@ in {
 
   services.ollama = {
     enable = true;
-    package = ollamaBin;
+    package = ollamaPkg;
     # App metadata only; weights live on /mnt/ai when enabled.
     home = "/mnt/local/appdata/ollama";
     user = "ollama";

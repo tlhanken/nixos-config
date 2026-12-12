@@ -9,7 +9,7 @@ Tracked improvements not yet implemented. For per-service initial account creati
 
 ## AI stack on `well-of-mimir-2`
 
-- [x] **Ollama (`well-of-mimir-2`)**: Deployed `ollama-bin` `v0.40.21` with Vulkan iGPU enabled (`OLLAMA_VULKAN=1`, `OLLAMA_IGPU_ENABLE=1`), `66.0 GiB` Radeon 780M VRAM/GTT (`ttm.pages_limit` 64 GiB), `8 GiB` ZFS ARC cap, and `qwen4:35b-a3b`, `gemma4:e2b-it-qat`, `gemma4:e4b-it-qat` preloaded on `/mnt/ai/models/llm`
+- [x] **Ollama (`well-of-mimir-2`)**: Deployed `ollama-vulkan` (`0.40.21` from `nixpkgs-unstable`) with Vulkan iGPU enabled (`OLLAMA_VULKAN=1`, `OLLAMA_IGPU_ENABLE=1`), `66.0 GiB` Radeon 780M VRAM/GTT (`ttm.pages_limit` 64 GiB), `8 GiB` ZFS ARC cap, and `qwen4:35b-a3b`, `gemma4:e2b-it-qat`, `gemma4:e4b-it-qat` preloaded on `/mnt/ai/models/llm`
 - [x] **Open WebUI (`well-of-mimir-2`)**: Service deployed on `:8080` and wired to `http://127.0.0.1:11434` (initial admin signup & OpenRouter setup tracked in [SERVICE_SETUP_TODO.md](./SERVICE_SETUP_TODO.md); MCP integrations tracked below)
 
 ## AI stack on sleipnir (re-enable locally when ready)
@@ -81,5 +81,5 @@ Tracked improvements not yet implemented. For per-service initial account creati
 
 ## Maintenance & Insecure Packages
 
-- [ ] Retire `ollama-bin` bridge package once `nixpkgs-unstable` ships `ollama-vulkan >= 0.40.21` (switch `nix/modules/apps/ollama.nix` back to `nixpkgs-unstable`'s `ollama-vulkan` and remove `nix/packages/ollama-bin.nix`, `scripts/update-ollama.sh`, `update-ollama`/`uol` in `justfile`, call in `scripts/update-apps.sh`, and `docs/PACKAGE_LEDGER.md` entry; see `openspec/changes/015-local-llm-ollama-vulkan/tasks.md`)
+- [x] Retire `ollama-bin` bridge package once `nixpkgs-unstable` ships `ollama-vulkan >= 0.40.21` (switch `nix/modules/apps/ollama.nix` back to `nixpkgs-unstable`'s `ollama-vulkan` and remove `nix/packages/ollama-bin.nix`, `scripts/update-ollama.sh`, `update-ollama`/`uol` in `justfile`, call in `scripts/update-apps.sh`, and `docs/PACKAGE_LEDGER.md` entry; see `openspec/changes/015-local-llm-ollama-vulkan/tasks.md`)
 - [x] Audit and remove `nixpkgs.config.permittedInsecurePackages` (`docker-28.5.2`, `electron-39.8.10`) in `nix/modules/nixos/host-shared.nix` and `profile-ai-unstable.nix` (resolved with Docker 29 and Electron 41)

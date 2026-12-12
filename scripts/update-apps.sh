@@ -39,10 +39,6 @@ echo ">>> Checking Firecrawl..."
 "$SCRIPT_DIR/update-firecrawl.sh" || FAILED=1
 
 echo ""
-echo ">>> Checking Ollama (ollama-bin)..."
-"$SCRIPT_DIR/update-ollama.sh" || FAILED=1
-
-echo ""
 echo "========================================================"
 if [ "$FAILED" -eq 0 ]; then
   echo "All out-of-flake packages checked successfully."

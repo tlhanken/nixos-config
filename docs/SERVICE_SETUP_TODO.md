@@ -44,33 +44,17 @@ Operational checklist tracking which deployed services still need initial accoun
     - `OPENSKY_CLIENT_ID` / `OPENSKY_CLIENT_SECRET`: Real-time aircraft ADS-B tracking
   - Rekey (`just rekey-secrets` / `just rs`) and deploy (`just remote-switch well-of-mimir-2`).
 
-- [ ] **Home Assistant** (`http://well-of-mimir-2.fenrir-altered.ts.net:8123`) — *pending deploy & onboarding*
-  - Deploy `well-of-mimir-2`: `just remote-switch well-of-mimir-2` (after creating `zroot/bulk` below).
+- [ ] **Home Assistant** (`http://well-of-mimir-2.fenrir-altered.ts.net:8123`) — *deployed & running on `:8123`; onboarding pending*
   - Complete the initial onboarding wizard in the Web UI (`http://well-of-mimir-2.fenrir-altered.ts.net:8123`).
   - Enable the built-in **Model Context Protocol Server** integration (`Settings → Devices & services → Add Integration → Model Context Protocol Server`) and generate a Long-Lived Access Token (`Profile → Security → Long-lived access tokens`) for Open WebUI / Hermes MCP wiring.
 
-- [ ] **Calibre-Web** (`http://galar.fenrir-altered.ts.net:8083`) — *pending deploy, initial import & password change*
-  - Deploy `galar`: `just remote-switch galar`.
+- [ ] **Calibre-Web** (`http://galar.fenrir-altered.ts.net:8083`) — *deployed & running on `:8083`; initial import & password change pending*
   - Log in at `http://galar.fenrir-altered.ts.net:8083` with default credentials **`admin` / `admin123`** and **immediately change the admin password** (`Admin → Edit Users`).
   - Import your existing 10 EPUBs from `/mnt/local/media/Books/Books` (originals preserved):
     ```bash
     just calibre-ingest /mnt/local/media/Books/Books
     ```
   - Future books dropped into `/mnt/local/media/Books/Inbox` can be ingested via `just calibre-ingest`.
-
-- [ ] **Wikipedia (Kiwix)** (`http://well-of-mimir-2.fenrir-altered.ts.net:8084`) — *pending ZFS dataset creation & initial ZIM download*
-  - **One-time before `just remote-switch well-of-mimir-2`:** Create the non-snapshotted `zroot/bulk` ZFS dataset on `well-of-mimir-2`:
-    ```bash
-    ssh root@well-of-mimir-2.fenrir-altered.ts.net '
-      zfs create -o canmount=noauto -o mountpoint=/mnt/local/bulk -o com.sun:auto-snapshot=false -o recordsize=1M zroot/bulk &&
-      zfs mount zroot/bulk
-    '
-    ```
-  - Deploy `well-of-mimir-2`: `just remote-switch well-of-mimir-2`.
-  - Trigger the initial `wikipedia_en_all_maxi` (~110 GB) download (runs non-blocking in the background; monthly `kiwix-update.timer` handles future updates):
-    ```bash
-    just kiwix-update
-    ```
 
 ---
 
@@ -79,7 +63,8 @@ Operational checklist tracking which deployed services still need initial accoun
 - [x] **Jellyfin** (`http://galar.fenrir-altered.ts.net:8096`) — `StartupWizardCompleted: true`
 - [x] **Immich** (`http://well-of-mimir-2.fenrir-altered.ts.net:2283`) — `isInitialized: true`, `isOnboarded: true`
 - [x] **Hermes** (`http://well-of-mimir-2.fenrir-altered.ts.net:8642`) — active workspace/memories (`auth_required: false`)
-- [x] **Ollama** (`well-of-mimir-2:11434`, internal) — `v0.40.21` Vulkan iGPU enabled (`66.0 GiB` Radeon 780M), models preloaded (`qwen4:35b-a3b`, `gemma4:e2b-it-qat`, `gemma4:e4b-it-qat`)
+- [x] **Ollama** (`well-of-mimir-2:11434`, internal) — `ollama-vulkan` (`0.40.21` from `nixpkgs-unstable`, Vulkan iGPU enabled, `66.0 GiB` Radeon 780M), models preloaded (`qwen4:35b-a3b`, `gemma4:e2b-it-qat`, `gemma4:e4b-it-qat`)
+- [x] **Wikipedia (Kiwix)** (`http://well-of-mimir-2.fenrir-altered.ts.net:8084`) — `zroot/bulk` mounted at `/mnt/local/bulk`, `wikipedia_en_all_maxi_2026-08.zim` (~119 GB) downloaded and serving via `kiwix.service` (monthly `kiwix-update.timer` active)
 
 ---
 

@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ config, pkgs, lib, ... }:
 let
   net = import ../../lib/network.nix;
   port = 8082;
@@ -12,6 +12,49 @@ let
   allowedHosts = lib.concatStringsSep "," (
     lib.concatMap (h: [ h "${h}:${toString port}" ]) hosts
   );
+
+  # Wrap coreutils `df` so Homepage's `systeminformation.fsSize()` reports true
+  # recursive ZFS pool/dataset usage (`USED` + `AVAIL` from `zfs list`) instead of
+  # `statvfs()`'s single-dataset `REFER` (which misses child datasets and snapshots).
+  zfsAwareDf = pkgs.writeShellScriptBin "df" ''
+    set -euo pipefail
+
+    DF="${pkgs.coreutils}/bin/df"
+    ZFS="${config.boot.zfs.package}/bin/zfs"
+
+    case " $* " in
+      *"-kPT"*|*"-lkPT"*)
+        if zfs_out=$("$ZFS" list -Hp -o name,used,avail 2>/dev/null); then
+          "$DF" "$@" | "${pkgs.gawk}/bin/awk" -v zfs_data="$zfs_out" '
+            BEGIN {
+              n = split(zfs_data, lines, "\n")
+              for (i = 1; i <= n; i++) {
+                if (split(lines[i], f, "\t") == 3) {
+                  z_used[f[1]] = int(f[2] / 1024)
+                  z_avail[f[1]] = int(f[3] / 1024)
+                }
+              }
+            }
+            NR == 1 { print; next }
+            $2 == "zfs" && ($1 in z_used) {
+              used = z_used[$1]
+              avail = z_avail[$1]
+              total = used + avail
+              pct = (total > 0) ? int((used * 100 + total / 2) / total) : 0
+              mount = $7
+              for (j = 8; j <= NF; j++) mount = mount " " $j
+              printf "%s %s %.0f %.0f %.0f %d%% %s\n", $1, $2, total, used, avail, pct, mount
+              next
+            }
+            { print }
+          '
+          exit 0
+        fi
+        ;;
+    esac
+
+    exec "$DF" "$@"
+  '';
 in
 {
   services.homepage-dashboard = {
@@ -51,6 +94,7 @@ in
           cpu = true;
           memory = true;
           disk = "/";
+          diskUnits = "bbytes";
           expanded = true;
         };
       }
@@ -191,10 +235,19 @@ in
     ];
   };
 
-  # Docker socket access — resources widget needs Docker stats for CPU/memory/disk
-  systemd.services.homepage-dashboard.serviceConfig = {
-    SupplementaryGroups = [ "docker" ];
-    BindReadOnlyPaths = [ "/var/run/docker.sock:/var/run/docker.sock" ];
+  # Docker socket access + ZFS-aware `df` wrapper for accurate pool-wide disk stats
+  systemd.services.homepage-dashboard = {
+    path = lib.mkBefore [ zfsAwareDf ];
+    serviceConfig = {
+      SupplementaryGroups = [ "docker" ];
+      BindReadOnlyPaths = [ "/var/run/docker.sock:/var/run/docker.sock" ];
+      # OpenZFS requires O_RDWR on /dev/zfs even for read-only `zfs list` ioctls;
+      # mutating ioctls remain blocked in kernel space (DynamicUser + empty CapabilityBoundingSet).
+      # PrivateUsers must be false so the host ZFS namespace is visible.
+      PrivateUsers = lib.mkForce false;
+      BindPaths = [ "/dev/zfs" ];
+      DeviceAllow = [ "/dev/zfs rw" ];
+    };
   };
 
   # Reverse proxy: http://well-of-mimir/ → homepage at localhost:8082

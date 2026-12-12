@@ -9,4 +9,4 @@
 
 ## Follow-up Cleanup TODO
 
-- [ ] **Migrate `ollama-bin` back to native `nixpkgs-unstable` (`ollama-vulkan`)**: Once `nixpkgs-unstable` ships `ollama-vulkan >= 0.40.21`, update `nix/modules/apps/ollama.nix` to use `inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ollama-vulkan`, update `openspec/specs/apps-and-services.md`, and remove `nix/packages/ollama-bin.nix`, `scripts/update-ollama.sh`, `update-ollama` / `uol` from `justfile`, the call in `scripts/update-apps.sh`, and the `ollama-bin` entry in `docs/PACKAGE_LEDGER.md`.
+- [x] **Migrate `ollama-bin` back to native `nixpkgs-unstable` (`ollama-vulkan`)**: Once `nixpkgs-unstable` ships `ollama-vulkan >= 0.40.21`, update `nix/modules/apps/ollama.nix` to use `inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.ollama-vulkan`, update `openspec/specs/apps-and-services.md`, and remove `nix/packages/ollama-bin.nix`, `scripts/update-ollama.sh`, `update-ollama` / `uol` from `justfile`, the call in `scripts/update-apps.sh`, and the `ollama-bin` entry in `docs/PACKAGE_LEDGER.md`.

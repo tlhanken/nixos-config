@@ -21,13 +21,13 @@ let
     src = pkgs.fetchFromGitHub {
       owner = "bilawalsidhu";
       repo = "gods-eye-view";
-      rev = "083da40d88c64b63bf0ee986e9e20385b14d73c0";
-      hash = "sha256-fsJtkVOO0V7pBSyVxT/trqDnIOYhIwDSosgLX/r1cFY=";
+      rev = "8229d54136197ef938fbbf6d723b5ee0ab496b3a";
+      hash = "sha256-v9xnlaGl3UlFTJA0FJmAI4IfvKowCVPzrOb7xwofCQY=";
     };
 
     nodejs = pkgs.nodejs_24;
 
-    npmDepsHash = "sha256-GDUgiygwmHMyvPFdkiCw+4RQKY8N0jNPVg0/WpKXNtU=";
+    npmDepsHash = "sha256-WEau4uJN0w6s8fqJ9q2MSFZkGGPNuNjbFSZsbaVF8SU=";
 
     env = {
       PUPPETEER_SKIP_DOWNLOAD = "true";

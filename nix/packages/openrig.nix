@@ -1,18 +1,20 @@
 { pkgs, lib ? pkgs.lib, ... }:
 pkgs.buildNpmPackage rec {
   pname = "openrig";
-  version = "0.7.14";
+  version = "0.7.31";
 
   src = pkgs.fetchurl {
     url = "https://registry.npmjs.org/@openrig/cli/-/cli-${version}.tgz";
-    hash = "sha256-hm+3NLMsGMepONbx7b2kTFH84ch+5MRIOaijCD0quiU=";
+    hash = "sha256-lL0g+GnUWJHmGsqmYuxzz1a3S8PDMRrG72ElXNRgGuU=";
   };
 
   postPatch = ''
     cp ${./openrig-package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-qgzwX0bRNhiuc+74OV5KygELF1iZdQVf+dc1g5V5eIc=";
+  npmDepsHash = "sha256-MdJox5tOXzjUlRtOvcnZC0WzWHJ+GdjtQhqKSWO09Mo=";
+
+  npmFlags = [ "--legacy-peer-deps" ];
 
   dontNpmBuild = true;
 

@@ -10,11 +10,11 @@
 { pkgs, lib ? pkgs.lib, ... }:
 pkgs.stdenv.mkDerivation rec {
   pname = "ollama-bin";
-  version = "0.40.21";
+  version = "0.40.22";
 
   src = pkgs.fetchurl {
     url = "https://github.com/ollama/ollama/releases/download/v${version}/ollama-linux-amd64.tar.zst";
-    hash = "sha256-zROPjjNDOtfVwieFnn3AT2Mz5p+xrRcp2l2XJgIGTXs=";
+    hash = "sha256-YUX/Q/9SOK1f9N3sJx9Fq4fm8Gjda+jCiLlUF+eMS8I=";
   };
 
   nativeBuildInputs = [

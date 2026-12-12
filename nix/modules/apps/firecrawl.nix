@@ -10,10 +10,10 @@ let
   # Pinned linux/amd64 OCI digests — updated via `scripts/update-firecrawl.sh`
   images = {
     playwright-service = "ghcr.io/firecrawl/playwright-service:latest@sha256:227ce3d8059173925a5a0697c63a1e947662cca934a609151651f578774edd5d";
-    redis              = "docker.io/library/redis:alpine@sha256:cce4ac3b0869ce89ce9e94fab437f323cf825e1fb66c42d4388f3068b94a46e1";
+    redis              = "docker.io/library/redis:alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2";
     rabbitmq           = "docker.io/library/rabbitmq:3-management@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69";
-    nuq-postgres       = "ghcr.io/firecrawl/nuq-postgres:latest@sha256:ee267d9b736b15939c8306029d138ec98b38896bcdfb62f7aaa54f5118b61426";
-    api                = "ghcr.io/firecrawl/firecrawl:latest@sha256:c12694667c32a644f36bd195d2f856927bdf04d831eca8b07f8723fda47884e1";
+    nuq-postgres       = "ghcr.io/firecrawl/nuq-postgres:latest@sha256:c2e33ff3b8d462800132cb4d9d00ea0069fb046784a85b471293931386b35fc5";
+    api                = "ghcr.io/firecrawl/firecrawl:latest@sha256:16fe513de78a4a42158ac2163ce8530db6015d0b60dcdb1852e9ff39a7a2cb68";
   };
 
   composeConfig = {

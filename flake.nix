@@ -51,18 +51,20 @@
       url = "github:dyscorv/nix-comfyui";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Intentionally omits `nixpkgs.follows` so hermes-agent uses its own tested
+    # nixpkgs lock (nix/pm-packages.nix patches patchelf 0.19.2, whereas
+    # nixpkgs-unstable reverted patchelf to 0.15.2).
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     # Muninn — the Hermes memory provider (formerly the hermes-plugins/qmd-wiki copy in
     # tools, reached through a symlink). The follows edge is what keeps exactly one
     # hermes-agent in the graph: without it, Muninn's own pin could name a different
     # revision than the one running, and the interpreter it builds against would stop
-    # matching the venv the package is loaded into.
+    # matching the venv the package is loaded into. Muninn already follows
+    # `hermes-agent/nixpkgs`, keeping it on Hermes' exact Python/nixpkgs closure.
     muninn = {
       url = "github:tlhanken/muninn";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
       inputs.hermes-agent.follows = "hermes-agent";
     };
     nixos-anywhere = {
@@ -89,7 +91,6 @@
       url = "github:Mic92/nix-fast-build";
       inputs.flake-parts.follows = "flake-parts";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.treefmt-nix.follows = "treefmt-nix";
     };
   };
 

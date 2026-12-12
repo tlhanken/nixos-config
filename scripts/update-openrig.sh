@@ -50,7 +50,7 @@ NEW_HASH=$(nix-hash --type sha256 --to-sri "$RAW_HASH")
 curl -sSfL "$TARBALL_URL" | tar -xz -C "$TMPDIR"
 cd "$TMPDIR/package"
 
-npm i --package-lock-only --ignore-scripts >/dev/null 2>&1
+npm i --package-lock-only --ignore-scripts --legacy-peer-deps >/dev/null
 
 NEW_NPM_HASH=$(nix shell nixpkgs#prefetch-npm-deps --command prefetch-npm-deps package-lock.json)
 

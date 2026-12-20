@@ -20,6 +20,26 @@
         "type": "github"
       }
     },
+    "artcraft": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797680457,
+        "narHash": "sha256-m/uwujdg3rPg6RsC4PiJrWlcyLXm8nhOznOeH8gRR+8=",
+        "owner": "Hy4ri",
+        "repo": "artcraft-flake",
+        "rev": "30e1521b536552f5f21fbe35ff97e33072374195",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Hy4ri",
+        "repo": "artcraft-flake",
+        "type": "github"
+      }
+    },
     "blueprint": {
       "inputs": {
         "nixpkgs": [
@@ -697,6 +717,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "artcraft": "artcraft",
         "blueprint": "blueprint",
         "devshell": "devshell",
         "disko": "disko",

@@ -86,6 +86,13 @@
       url = "github:NixOS/nixos-hardware";
     };
 
+    # ArtCraft Crafting Apps (prebuilt Linux binaries via autoPatchelfHook;
+    # includes solidcraft, mailcraft, craft-anything, craft-anything-full, etc.)
+    artcraft = {
+      url = "github:Hy4ri/artcraft-flake";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     # Nix Utilities
     nix-fast-build = {
       url = "github:Mic92/nix-fast-build";

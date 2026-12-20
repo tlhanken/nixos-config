@@ -1,6 +1,14 @@
 { pkgs, inputs, config, lib, ... }:
 let
   qmd = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.qmd;
+  artcraftPkgs = inputs.artcraft.packages.${pkgs.stdenv.hostPlatform.system};
+  # All Craft apps (ships `<name>-cli` companions for headless/MCP use) using
+  # craft-anything-full (with Ghidra) instead of base craft-anything.
+  craftApps = builtins.attrValues (builtins.removeAttrs artcraftPkgs [
+    "default"
+    "craft-anything"
+    "printcraft"
+  ]);
   hermesPkg = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
     inherit (config.services.hermes-agent) extraDependencyGroups extraPythonPackages;
   };
@@ -73,16 +81,18 @@ in {
 
     # ── Packages & Dependencies ────────────────────────────────────────
     # Inject tools directly into the agent's isolated PATH
-    extraPackages = with pkgs; [
-      qmd
-      git
-      python3
-      bash
-      coreutils
-      jq
-      curl
-      nix
-    ];
+    extraPackages =
+      with pkgs; [
+        qmd
+        git
+        python3
+        bash
+        coreutils
+        jq
+        curl
+        nix
+      ]
+      ++ craftApps;
 
 
 

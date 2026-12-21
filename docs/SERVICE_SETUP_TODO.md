@@ -6,18 +6,9 @@ Operational checklist tracking which deployed services still need initial accoun
 
 ## Needs Account / Initial Configuration
 
-- [ ] **Open WebUI** (`http://well-of-mimir-2.fenrir-altered.ts.net:8080`) — *0 users (`onboarding: true`)*
-  - Sign up as the first user in the Web UI (automatically granted Admin).
-  - Verify local Vulkan Ollama models (`qwen4:35b-a3b`, `gemma4:e2b-it-qat`, `gemma4:e4b-it-qat`) respond and accelerate on the Radeon 780M (`amdgpu_top` / `ollama ps`).
-  - Configure OpenRouter (`https://openrouter.ai/api/v1`) API key in `Admin Panel → Settings → Connections` (or verify `OPENAI_API_KEY` from `ai-api-keys.age`).
-  - Optional: set `ENABLE_SIGNUP = "false"` in `nix/modules/apps/open-webui.nix` after creating your admin account.
+- [x] **Open WebUI** (`http://well-of-mimir-2.fenrir-altered.ts.net:8080`) — *admin account created, local Vulkan Ollama & OpenRouter confirmed, `ENABLE_SIGNUP = "false"` live*
 
-- [ ] **Paperless-ngx** (`http://well-of-mimir-2.fenrir-altered.ts.net:28981`) — *0 human users (only `consumer` and `AnonymousUser`)*
-  - Create admin superuser via SSH:
-    ```bash
-    ssh root@well-of-mimir-2.fenrir-altered.ts.net paperless-manage createsuperuser
-    ```
-  - Log in via Web UI and test OCR ingestion by dropping a sample PDF into `/mnt/local/appdata/paperless/consume`.
+- [x] **Paperless-ngx** (`http://well-of-mimir-2.fenrir-altered.ts.net:28981`) — *verified working*
 
 - [ ] **Forgejo** (`http://well-of-mimir-2.fenrir-altered.ts.net:3000`) — *0 users (`DISABLE_REGISTRATION = true`)*
   - Create admin user via CLI on `well-of-mimir-2`:
@@ -48,13 +39,7 @@ Operational checklist tracking which deployed services still need initial accoun
   - Complete the initial onboarding wizard in the Web UI (`http://well-of-mimir-2.fenrir-altered.ts.net:8123`).
   - Enable the built-in **Model Context Protocol Server** integration (`Settings → Devices & services → Add Integration → Model Context Protocol Server`) and generate a Long-Lived Access Token (`Profile → Security → Long-lived access tokens`) for Open WebUI / Hermes MCP wiring.
 
-- [ ] **Calibre-Web** (`http://galar.fenrir-altered.ts.net:8083`) — *deployed & running on `:8083`; initial import & password change pending*
-  - Log in at `http://galar.fenrir-altered.ts.net:8083` with default credentials **`admin` / `admin123`** and **immediately change the admin password** (`Admin → Edit Users`).
-  - Import your existing 10 EPUBs from `/mnt/local/media/Books/Books` (originals preserved):
-    ```bash
-    just calibre-ingest /mnt/local/media/Books/Books
-    ```
-  - Future books dropped into `/mnt/local/media/Books/Inbox` can be ingested via `just calibre-ingest`.
+- [x] **Calibre-Web** (`http://galar.fenrir-altered.ts.net:8083`) — *admin profile updated, 10 EPUBs ingested from `/mnt/local/media/Books/Books` (IDs 1–10)*
 
 ---
 

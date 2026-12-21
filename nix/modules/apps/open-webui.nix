@@ -20,6 +20,11 @@
       ENABLE_SIGNUP = "false";
       DEFAULT_USER_ROLE = "pending";
       OPENAI_API_BASE_URL = "https://openrouter.ai/api/v1";
+      ENABLE_WEB_SEARCH = "true";
+      WEB_SEARCH_ENGINE = "firecrawl";
+      WEB_LOADER_ENGINE = "firecrawl";
+      FIRECRAWL_API_BASE_URL = "http://127.0.0.1:3002";
+      FIRECRAWL_API_KEY = "self-hosted";
     };
   };
 

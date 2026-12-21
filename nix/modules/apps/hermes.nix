@@ -35,11 +35,25 @@ in {
     # ── Declarative Settings ───────────────────────────────────────────
     settings = {
       model = {
-        default = "deepseek/deepseek-v4.1-flash";
+        # `~deepseek/deepseek-flash-latest` is an OpenRouter alias whose
+        # alias_target tracks the newest DeepSeek Flash checkpoint, so this host
+        # picks up new checkpoints without a config change. The unversioned
+        # `deepseek/deepseek-v4.1-flash` slug is NOT a moving pointer — it is
+        # frozen at the 2026-09-10 snapshot. Pin a dated slug instead if you
+        # need reproducibility across rebuilds.
+        default = "~deepseek/deepseek-flash-latest";
         provider = "openrouter";
         base_url = "https://openrouter.ai/api/v1";
         api_mode = "chat_completions";
       };
+      # Pinned slug from a different lab (EU / Mistral) to avoid sharing a
+      # failure domain or floating-alias drift with the primary.
+      fallback_providers = [
+        {
+          provider = "openrouter";
+          model = "mistralai/mistral-5-flash";
+        }
+      ];
       toolsets = [ "terminal" "file" "web" "memory" ];
       terminal = {
         # The agent boots into the root of its appdata (where SOUL.md lives)

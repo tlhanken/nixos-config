@@ -52,9 +52,9 @@ Tracked improvements not yet implemented. For per-service initial account creati
 
 ## Tailscale / Taildrop (`sleipnir`)
 
-- [ ] Re-authenticate `sleipnir` as user-owned (`tlhanken42@`) to drop `tag:nixos-client` so Taildrop works with `Pixel 11 Pro` and `well-of-mimir-2`:
-  - `sudo tailscale up --force-reauth --advertise-tags= --ssh` (or remove `sleipnir` in Admin Console → Machines, `sudo tailscale logout`, then `sudo tailscale up --ssh`)
-  - Verify `tailscale file cp --targets` lists `Pixel 11 Pro` / `well-of-mimir-2` and verify `tailscale ip -4` matches `nix/lib/network.nix` (`100.109.178.115`)
+- [x] Re-authenticate `sleipnir` as user-owned (`tlhanken42@`) to drop `tag:nixos-client` so Taildrop works with `Pixel 11 Pro` and `well-of-mimir-2`:
+  - Done via `sudo tailscale up --reset --force-reauth --advertise-tags= --ssh --operator=tlhanken`
+  - Verified `Tags: None`, `KeyExpiry: None`, IP unchanged (`100.109.178.115`), and `tailscale file cp --targets` lists `galar`, `well-of-mimir-2`, `pixel-11-pro`, etc.
 
 ## New Services (`well-of-mimir-2` & `galar`)
 

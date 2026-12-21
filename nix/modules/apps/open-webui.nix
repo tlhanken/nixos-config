@@ -17,7 +17,7 @@
     stateDir = "/mnt/local/appdata/open-webui";
     environment = {
       OLLAMA_BASE_URL = "http://127.0.0.1:11434";
-      ENABLE_SIGNUP = "true";
+      ENABLE_SIGNUP = "false";
       DEFAULT_USER_ROLE = "pending";
       OPENAI_API_BASE_URL = "https://openrouter.ai/api/v1";
     };

@@ -55,6 +55,30 @@ let
 
     exec "$DF" "$@"
   '';
+
+  # Override settings.yaml directly because Nix sorts attrset keys alphabetically,
+  # which otherwise flips `layout` column order to AI → Dev → Home → Media.
+  # Homepage v1.7.0 reads `Object.keys(settings.layout)` in file order.
+  homepageSettingsYaml = pkgs.writeText "settings.yaml" ''
+    title: Home
+    theme: dark
+    color: slate
+    headerStyle: clean
+    hideVersion: true
+    layout:
+      "Media":
+        style: column
+        icon: mdi-play-box-multiple
+      "Home & Personal":
+        style: column
+        icon: mdi-home-account
+      "Dev, Tools & Reference":
+        style: column
+        icon: mdi-wrench
+      "AI & Agents":
+        style: column
+        icon: mdi-robot
+  '';
 in
 {
   services.homepage-dashboard = {
@@ -62,6 +86,8 @@ in
     openFirewall = true;
     allowedHosts = allowedHosts;
 
+    # NOTE: Keep in sync with `homepageSettingsYaml` above (which overrides
+    # `/etc/homepage-dashboard/settings.yaml` to preserve `layout` key order).
     settings = {
       title = "Home";
       theme = "dark";
@@ -146,6 +172,13 @@ in
             };
           }
           {
+            "Nextcloud" = {
+              href = "https://nextcloud.local";
+              description = "Cloud Storage & Sync";
+              icon = "nextcloud.png";
+            };
+          }
+          {
             "Paperless-ngx" = {
               href = "http://${net.hosts.well-of-mimir-2.magicDns}:28981";
               description = "Document management & OCR";
@@ -157,13 +190,6 @@ in
               href = "https://${net.hosts.well-of-mimir-2.magicDns}:8443";
               description = "Password Manager";
               icon = "vaultwarden.png";
-            };
-          }
-          {
-            "Nextcloud" = {
-              href = "https://nextcloud.local";
-              description = "Cloud Storage & Sync";
-              icon = "nextcloud.png";
             };
           }
         ];
@@ -234,6 +260,8 @@ in
       }
     ];
   };
+
+  environment.etc."homepage-dashboard/settings.yaml".source = lib.mkForce homepageSettingsYaml;
 
   # Docker socket access + ZFS-aware `df` wrapper for accurate pool-wide disk stats
   systemd.services.homepage-dashboard = {

@@ -50,6 +50,10 @@ Tracked improvements not yet implemented. For per-service initial account creati
 
 - [x] Re-enable `hardware.openrazer` in `nix/hosts/sleipnir/configuration.nix` (patched `boot.kernelPackages.openrazer` for Linux 6.12.93+ 6-argument `hid_report_raw_event`)
 
+## Gaming (`sleipnir`)
+
+- [ ] Optional: add per-game Steam launch option `%command%; ludusavi backup --force` for high-priority games (in addition to the daily `ludusavi-backup.timer`) — evaluate whether worth maintaining per-game
+
 ## Tailscale / Taildrop (`sleipnir`)
 
 - [x] Re-authenticate `sleipnir` as user-owned (`tlhanken42@`) to drop `tag:nixos-client` so Taildrop works with `Pixel 11 Pro` and `well-of-mimir-2`:

@@ -6,12 +6,14 @@ Operational checklist tracking which deployed services still need initial accoun
 
 ## Needs Account / Initial Configuration
 
-1. [ ] **Nextcloud** (`nix/modules/apps/nextcloud.nix` — *currently disabled/commented out on `well-of-mimir-2`*)
-   - Fix module before enabling:
-     - Replace `adminpassFile = "/run/secrets/nextcloud-admin-pass"` with an agenix secret (no `nextcloud-admin-pass` secret exists in `nix/modules/secrets/` yet).
-     - Update `hostName` / `trusted_domains` from `nextcloud.local` to `well-of-mimir-2.fenrir-altered.ts.net` (and avoid conflicting with Homepage on `:80` / Vaultwarden on `:8443`).
-     - Verify `package = pkgs.nextcloud30` vs current supported Nextcloud version in `nixos-25.11`.
-   - Uncomment `inputs.self.modules.apps.nextcloud` in `nix/hosts/well-of-mimir-2/configuration.nix`, deploy, and update the Homepage link (`https://nextcloud.local`).
+1. [ ] **Nextcloud** (`https://well-of-mimir-2.fenrir-altered.ts.net`) — *configured & enabled on `well-of-mimir-2`; awaiting admin password secret & deploy*
+   - Generate a random admin password (e.g. `openssl rand -base64 24`) and save it as plaintext (no `KEY=` prefix) via:
+     ```bash
+     just edit-secret nextcloud-admin-pass
+     just rekey-secrets
+     just remote-switch well-of-mimir-2
+     ```
+   - Log in as `admin` at `https://well-of-mimir-2.fenrir-altered.ts.net` (port `443` only; Homepage stays on HTTP `:80`).
 
 2. [ ] **Forgejo** (`http://well-of-mimir-2.fenrir-altered.ts.net:3000`) — *0 users (`DISABLE_REGISTRATION = true`)*
    - Create admin user via CLI on `well-of-mimir-2`:

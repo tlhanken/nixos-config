@@ -1,48 +1,66 @@
-{pkgs, ...}: let
-  nextcloudHostname = "nextcloud.local";
+{ pkgs, lib, config, ... }:
+let
+  net = import ../../lib/network.nix;
+  domain = net.hosts.well-of-mimir-2.magicDns;
+  ip = net.hosts.well-of-mimir-2.ip;
   nextcloudDataDir = "/mnt/local/appdata/nextcloud";
-in {
-  # Web UI available at https://<host> (proxied via nginx)
+in
+{
+  # Web UI available at https://<host> (port 443, proxied via nginx with Tailscale TLS)
+  # HTTP port 80 stays reserved for Homepage (default vhost).
+  #
+  # Prerequisite secret (in encrypted/nextcloud-admin-pass.age via `just es nextcloud-admin-pass`):
+  #   Plaintext password for the initial `admin` user (no KEY= prefix).
   services.nextcloud = {
     enable = true;
-    hostName = nextcloudHostname;
-    package = pkgs.nextcloud30;
+    hostName = domain;
+    package = pkgs.nextcloud33;
     datadir = nextcloudDataDir;
     https = true;
+    maxUploadSize = "10G";
+    configureRedis = true;
+
+    database.createLocally = true;
 
     config = {
       adminuser = "admin";
-      adminpassFile = "/run/secrets/nextcloud-admin-pass";
+      adminpassFile =
+        if config.age.secrets ? nextcloud-admin-pass
+        then config.age.secrets.nextcloud-admin-pass.path
+        else "/run/agenix/nextcloud-admin-pass";
       dbtype = "pgsql";
-      dbhost = "/run/postgresql";
     };
 
     settings = {
-      trusted_domains = [nextcloudHostname "localhost"];
+      trusted_domains = [
+        domain
+        "well-of-mimir-2"
+        ip
+        "localhost"
+      ];
+      trusted_proxies = [
+        "127.0.0.1"
+        "::1"
+      ];
+      overwriteprotocol = "https";
       default_phone_region = "US";
     };
   };
 
-  # PostgreSQL database for Nextcloud
-  services.postgresql = {
-    enable = true;
-    ensureDatabases = ["nextcloud"];
-    ensureUsers = [
-      {
-        name = "nextcloud";
-        ensureDBOwnership = true;
-      }
+  # Bind Nextcloud to HTTPS :443 only so HTTP :80 continues serving Homepage.
+  # Reuses the Tailscale TLS cert managed by `tailscale-cert-renew` in vaultwarden.nix.
+  services.nginx.virtualHosts.${domain} = {
+    listen = [
+      { addr = "0.0.0.0"; port = 443; ssl = true; }
     ];
+    onlySSL = true;
+    forceSSL = lib.mkForce false;
+    sslCertificate = "/var/lib/nginx/certs/${domain}.crt";
+    sslCertificateKey = "/var/lib/nginx/certs/${domain}.key";
   };
 
-  # Ensure PostgreSQL is ready before Nextcloud starts
-  systemd.services."nextcloud-setup" = {
-    requires = ["postgresql.service"];
-    after = ["postgresql.service"];
-  };
-
-  # Open HTTP/HTTPS ports
-  networking.firewall.allowedTCPPorts = [80 443];
+  # Open HTTPS port (HTTP 80 is already used by Homepage)
+  networking.firewall.allowedTCPPorts = [ 443 ];
 
   # Ensure the appdata directory exists with correct ownership
   systemd.tmpfiles.rules = [

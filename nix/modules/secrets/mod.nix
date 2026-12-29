@@ -21,5 +21,12 @@
       mode = "0440";
       group = "users";
     };
+  }) // (lib.optionalAttrs (builtins.pathExists ./secret_files/encrypted/nextcloud-admin-pass.age) {
+    nextcloud-admin-pass = {
+      file = ./secret_files/encrypted/nextcloud-admin-pass.age;
+      owner = "nextcloud";
+      group = "nextcloud";
+      mode = "0400";
+    };
   });
 }

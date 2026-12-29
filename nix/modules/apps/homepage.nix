@@ -173,7 +173,7 @@ in
           }
           {
             "Nextcloud" = {
-              href = "https://nextcloud.local";
+              href = "https://${net.hosts.well-of-mimir-2.magicDns}";
               description = "Cloud Storage & Sync";
               icon = "nextcloud.png";
             };

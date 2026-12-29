@@ -43,7 +43,7 @@ Establish capability standards, modular option contracts, and placement rules fo
 ### 4. Fleet Dashboard (`homepage.nix`)
 - **Capability**: Single-pane-of-glass dashboard displaying status and links for all hosted services across the fleet.
 - **Contract**:
-  - **MUST** dynamically expose active services (ComfyUI, Forgejo, Hermes, Immich, Jellyfin, Calibre-Web, Ollama / Open-WebUI, Vaultwarden, IT-Tools, God's Eye View, OpenRig, Paperless-ngx, Home Assistant, Wikipedia / Kiwix).
+  - **MUST** dynamically expose active services (ComfyUI, Forgejo, Hermes, Immich, Jellyfin, Calibre-Web, Nextcloud, Ollama / Open-WebUI, Vaultwarden, IT-Tools, God's Eye View, OpenRig, Paperless-ngx, Home Assistant, Wikipedia / Kiwix).
   - **MUST** report ZFS-aware host disk usage (`bbytes` binary units, recursive pool usage via `zfs list`).
 
 ### 5. Password Management (`vaultwarden.nix`)
@@ -139,4 +139,13 @@ Establish capability standards, modular option contracts, and placement rules fo
   - Bulk `.zim` files **MUST** reside on `/mnt/local/bulk/kiwix` (`zroot/bulk`, `com.sun:auto-snapshot = false`) and regenerate `library.xml` cleanly on startup (`kiwix-rebuild-library`).
   - **MUST** provide `kiwix-update` + monthly `kiwix-update.timer` using resumable `aria2c` downloads and SHA-256 verification.
   - **MUST** expose HTTP web UI on port `8084` and be registered on the Fleet Dashboard (`homepage.nix`).
+
+### 16. Cloud Storage & Sync (`nextcloud.nix`)
+- **Capability**: Self-hosted file sync, calendar, contacts, and personal cloud via Nextcloud.
+- **Contract**:
+  - **MUST** be deployed on host `well-of-mimir-2` with data stored under `/mnt/local/appdata/nextcloud`.
+  - **MUST** be backed by local PostgreSQL (`database.createLocally = true`) and Redis (`configureRedis = true`).
+  - **MUST** read the initial `admin` password from agenix secret `nextcloud-admin-pass` (`owner = "nextcloud"`, `mode = "0400"`).
+  - **MUST** bind HTTPS port `443` only (reusing Tailscale TLS certificates from `tailscale-cert-renew` with `forceSSL = false`) so HTTP port `80` remains dedicated to Homepage.
+  - **MUST** be registered on the Fleet Dashboard (`homepage.nix`).
 

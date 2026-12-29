@@ -86,7 +86,7 @@ let
         icon: mdi-robot
       "Machines":
         style: row
-        columns: 3
+        columns: ${if hostName == "well-of-mimir-2" then "3" else "2"}
         icon: mdi-server-network
   '';
 in
@@ -123,7 +123,7 @@ in
         };
         "Machines" = {
           style = "row";
-          columns = 3;
+          columns = if hostName == "well-of-mimir-2" then 3 else 2;
           icon = "mdi-server-network";
         };
       };
@@ -147,7 +147,7 @@ in
         {
           resources = {
             label = "media";
-            disk = "/mnt/local/media";
+            disk = "/mnt/media";
             diskUnits = "bbytes";
             expanded = true;
           };
@@ -289,35 +289,38 @@ in
         ];
       }
       {
-        "Machines" = [
-          {
-            "well-of-mimir-2" = {
-              href = "https://${net.hosts.well-of-mimir-2.magicDns}";
-              description = "NAS & AI Dashboard";
-              icon = "mdi-server";
-            };
-          }
-          {
-            "galar" = {
-              href = "http://${net.hosts.galar.magicDns}";
-              description = "Media Dashboard";
-              icon = "mdi-server";
-            };
-          }
-          {
-            "Radeon 780M (well-of-mimir-2)" = {
-              href = "http://${net.hosts.well-of-mimir-2.magicDns}:${toString glancesPort}";
-              description = "iGPU utilization (Glances)";
-              icon = "mdi-expansion-card";
-              widget = {
-                type = "glances";
-                url = "http://${if hostName == "well-of-mimir-2" then "127.0.0.1" else net.hosts.well-of-mimir-2.magicDns}:${toString glancesPort}";
-                metric = "gpu:amd0";
-                version = 4;
+        "Machines" =
+          [
+            {
+              "well-of-mimir-2" = {
+                href = "https://${net.hosts.well-of-mimir-2.magicDns}";
+                description = "NAS & AI Dashboard";
+                icon = "mdi-server";
               };
-            };
-          }
-        ];
+            }
+            {
+              "galar" = {
+                href = "http://${net.hosts.galar.magicDns}";
+                description = "Media Dashboard";
+                icon = "mdi-server";
+              };
+            }
+          ]
+          ++ lib.optionals (hostName == "well-of-mimir-2") [
+            {
+              "Radeon 780M" = {
+                href = "http://${currentHost.magicDns}:${toString glancesPort}";
+                description = "iGPU utilization (Glances)";
+                icon = "mdi-expansion-card";
+                widget = {
+                  type = "glances";
+                  url = "http://127.0.0.1:${toString glancesPort}";
+                  metric = "gpu:amd0";
+                  version = 4;
+                };
+              };
+            }
+          ];
       }
     ];
   };

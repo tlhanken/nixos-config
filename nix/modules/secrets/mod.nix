@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, config, ... }:
 {
   age.identityPaths = ["/etc/ssh/ssh_host_ed25519_key"];
   # Secrets
@@ -21,7 +21,7 @@
       mode = "0440";
       group = "users";
     };
-  }) // (lib.optionalAttrs (builtins.pathExists ./secret_files/encrypted/nextcloud-admin-pass.age) {
+  }) // (lib.optionalAttrs (config.services.nextcloud.enable && builtins.pathExists ./secret_files/encrypted/nextcloud-admin-pass.age) {
     nextcloud-admin-pass = {
       file = ./secret_files/encrypted/nextcloud-admin-pass.age;
       owner = "nextcloud";

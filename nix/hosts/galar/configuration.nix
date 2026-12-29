@@ -20,6 +20,9 @@
     inputs.self.modules.bootstrapinstall.install
     inputs.self.modules.desktop.desktop
     inputs.self.modules.common.common
+    # Server dashboard & reverse proxy (matches well-of-mimir-2 links)
+    inputs.self.modules.apps.nginx
+    inputs.self.modules.apps.homepage
     # Jellyfin: media server — stays on galar
     inputs.self.modules.apps.jellyfin
     # Calibre-Web: e-book server — local disk on galar alongside /mnt/local/media/Books

@@ -29,7 +29,8 @@ in {
 
   services.hermes-agent = {
     enable = true;
-    extraDependencyGroups = [ "edge-tts" "voice" "messaging" "web" "firecrawl" ];
+    # Cloud `edge-tts` removed (telemetry / external data leak concern).
+    extraDependencyGroups = [ "voice" "messaging" "web" "firecrawl" ];
   };
 
   home.packages = with pkgs; [

@@ -6,14 +6,9 @@ Operational checklist tracking which deployed services still need initial accoun
 
 ## Needs Account / Initial Configuration
 
-1. [ ] **Nextcloud** (`https://well-of-mimir-2.fenrir-altered.ts.net`) — *configured & enabled on `well-of-mimir-2`; awaiting admin password secret & deploy*
-   - Generate a random admin password (e.g. `openssl rand -base64 24`) and save it as plaintext (no `KEY=` prefix) via:
-     ```bash
-     just edit-secret nextcloud-admin-pass
-     just rekey-secrets
-     just remote-switch well-of-mimir-2
-     ```
-   - Log in as `admin` at `https://well-of-mimir-2.fenrir-altered.ts.net` (port `443` only; Homepage stays on HTTP `:80`).
+1. [ ] **Nextcloud** (`https://well-of-mimir-2.fenrir-altered.ts.net:8444`) — *deployed & running on `:8444` (matching Vaultwarden on `:8443`); Homepage stays on root `:80` / `:443`*
+   - Log in as `admin` at `https://well-of-mimir-2.fenrir-altered.ts.net:8444` (and point mobile/desktop clients there).
+   - Run one-time mimetype migration: `ssh root@well-of-mimir-2.fenrir-altered.ts.net nextcloud-occ maintenance:repair --include-expensive`
 
 2. [ ] **Forgejo** (`http://well-of-mimir-2.fenrir-altered.ts.net:3000`) — *0 users (`DISABLE_REGISTRATION = true`)*
    - Create admin user via CLI on `well-of-mimir-2`:

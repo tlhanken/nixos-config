@@ -21,7 +21,8 @@ Tracked improvements not yet implemented. For per-service initial account creati
 
 ## Hermes (sleipnir / `profile-hermes`)
 
-- [ ] Verify Hermes voice mode end-to-end — `extraDependencyGroups = [ "edge-tts" "voice" ]`, `portaudio`, and `LD_LIBRARY_PATH` to the HM profile lib dir (workaround for Python 3.13+ `find_library` not using ldconfig)
+- [ ] Verify Hermes voice mode end-to-end — `extraDependencyGroups = [ "voice" "messaging" "web" "firecrawl" ]`, `portaudio`, and `LD_LIBRARY_PATH` to the HM profile lib dir (workaround for Python 3.13+ `find_library` not using ldconfig)
+- [ ] **Local / Offline TTS for Hermes (`well-of-mimir-2` & `sleipnir`)**: Replaced cloud `edge-tts` (removed due to telemetry/data-leak concerns); evaluate fully local TTS provider (e.g. **Kokoro**, **Piper**, or **Qwen3-TTS** with custom voice)
 - [x] Re-enable `hermesDesktop` in `profile-hermes.nix` (Electron 43.7.7 node headers resolved upstream)
 
 ## Claude Desktop
@@ -82,6 +83,7 @@ Tracked improvements not yet implemented. For per-service initial account creati
   - Book server (Calibre / Kavita)
   - Localhost Wikipedia (Kiwix)
   - Home Assistant (built-in MCP server)
+  - Nextcloud (`nextcloud-mcp-server` via WebDAV/API + dedicated App Password at `https://well-of-mimir-2.fenrir-altered.ts.net:8444`)
 
 ## Maintenance & Insecure Packages
 

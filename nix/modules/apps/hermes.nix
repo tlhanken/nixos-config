@@ -80,18 +80,12 @@ in {
         search_backend = "firecrawl";
         extract_backend = "firecrawl";
       };
-      tts = {
-        provider = "edge-tts";
-        providers = {
-          edge-tts = {
-            voice = "en-US-AvaNeural";
-          };
-        };
-      };
+      # Cloud `edge-tts` removed (telemetry / external data leak concern).
+      # Local offline TTS (e.g. Kokoro / Piper / Qwen3-TTS) tracked in docs/TODO.md.
     };
 
     # ── Dependency Groups ──────────────────────────────────────────────
-    extraDependencyGroups = [ "edge-tts" "voice" "messaging" "web" "firecrawl" ];
+    extraDependencyGroups = [ "voice" "messaging" "web" "firecrawl" ];
 
     # ── Packages & Dependencies ────────────────────────────────────────
     # Inject tools directly into the agent's isolated PATH

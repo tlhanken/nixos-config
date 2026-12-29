@@ -1,13 +1,19 @@
 { config, pkgs, lib, ... }:
 let
   net = import ../../lib/network.nix;
+  hostName = config.networking.hostName;
+  currentHost = net.hosts.${hostName} or {
+    ip = "127.0.0.1";
+    magicDns = "${hostName}.fenrir-altered.ts.net";
+  };
   port = 8082;
+  glancesPort = 61208;
   hosts = [
     "localhost"
     "127.0.0.1"
-    "well-of-mimir-2"
-    net.hosts.well-of-mimir-2.magicDns
-    net.hosts.well-of-mimir-2.ip
+    hostName
+    currentHost.magicDns
+    currentHost.ip
   ];
   allowedHosts = lib.concatStringsSep "," (
     lib.concatMap (h: [ h "${h}:${toString port}" ]) hosts
@@ -78,6 +84,10 @@ let
       "AI & Agents":
         style: column
         icon: mdi-robot
+      "Machines":
+        style: row
+        columns: 3
+        icon: mdi-server-network
   '';
 in
 {
@@ -111,30 +121,50 @@ in
           style = "column";
           icon = "mdi-robot";
         };
+        "Machines" = {
+          style = "row";
+          columns = 3;
+          icon = "mdi-server-network";
+        };
       };
     };
 
-    widgets = [
-      {
-        resources = {
-          cpu = true;
-          memory = true;
-          disk = "/";
-          diskUnits = "bbytes";
-          expanded = true;
-        };
-      }
-      {
-        datetime = {
-          text_size = "xl";
-          format = {
-            dateStyle = "short";
-            timeStyle = "short";
-            hour12 = true;
+    widgets =
+      [
+        {
+          resources = {
+            cpu = true;
+            cputemp = true;
+            uptime = true;
+            memory = true;
+            disk = "/";
+            diskUnits = "bbytes";
+            expanded = true;
           };
-        };
-      }
-    ];
+        }
+      ]
+      ++ lib.optionals (hostName == "galar") [
+        {
+          resources = {
+            label = "media";
+            disk = "/mnt/local/media";
+            diskUnits = "bbytes";
+            expanded = true;
+          };
+        }
+      ]
+      ++ [
+        {
+          datetime = {
+            text_size = "xl";
+            format = {
+              dateStyle = "short";
+              timeStyle = "short";
+              hour12 = true;
+            };
+          };
+        }
+      ];
 
     services = [
       {
@@ -173,7 +203,7 @@ in
           }
           {
             "Nextcloud" = {
-              href = "https://${net.hosts.well-of-mimir-2.magicDns}";
+              href = "https://${net.hosts.well-of-mimir-2.magicDns}:8444";
               description = "Cloud Storage & Sync";
               icon = "nextcloud.png";
             };
@@ -258,6 +288,37 @@ in
           }
         ];
       }
+      {
+        "Machines" = [
+          {
+            "well-of-mimir-2" = {
+              href = "https://${net.hosts.well-of-mimir-2.magicDns}";
+              description = "NAS & AI Dashboard";
+              icon = "mdi-server";
+            };
+          }
+          {
+            "galar" = {
+              href = "http://${net.hosts.galar.magicDns}";
+              description = "Media Dashboard";
+              icon = "mdi-server";
+            };
+          }
+          {
+            "Radeon 780M (well-of-mimir-2)" = {
+              href = "http://${net.hosts.well-of-mimir-2.magicDns}:${toString glancesPort}";
+              description = "iGPU utilization (Glances)";
+              icon = "mdi-expansion-card";
+              widget = {
+                type = "glances";
+                url = "http://${if hostName == "well-of-mimir-2" then "127.0.0.1" else net.hosts.well-of-mimir-2.magicDns}:${toString glancesPort}";
+                metric = "gpu:amd0";
+                version = 4;
+              };
+            };
+          }
+        ];
+      }
     ];
   };
 
@@ -278,7 +339,16 @@ in
     };
   };
 
-  # Reverse proxy: http://well-of-mimir/ → homepage at localhost:8082
+  # Glances web API for local GPU telemetry (well-of-mimir-2 exposes gpu_id `amd0`;
+  # galar's Intel iGPU returns `[]` in Glances 4.3.3 out of the box).
+  services.glances = lib.mkIf (hostName == "well-of-mimir-2") {
+    enable = true;
+    openFirewall = true;
+    port = glancesPort;
+    extraArgs = [ "--webserver" ];
+  };
+
+  # Reverse proxy: http://<host>/ → homepage at localhost:8082
   services.nginx.virtualHosts."default" = {
     default = true;
     listen = [
@@ -289,4 +359,22 @@ in
       proxyWebsockets = true;
     };
   };
+
+  # Also serve Homepage on HTTPS :443 on well-of-mimir-2 so browsers that cached
+  # HSTS for the bare domain still land on Homepage (Nextcloud runs on :8444).
+  services.nginx.virtualHosts."homepage-ssl" = lib.mkIf (hostName == "well-of-mimir-2") {
+    default = true;
+    listen = [
+      { addr = "0.0.0.0"; port = 443; ssl = true; }
+    ];
+    onlySSL = true;
+    sslCertificate = "/var/lib/nginx/certs/${currentHost.magicDns}.crt";
+    sslCertificateKey = "/var/lib/nginx/certs/${currentHost.magicDns}.key";
+    locations."/" = {
+      proxyPass = "http://127.0.0.1:${toString port}";
+      proxyWebsockets = true;
+    };
+  };
+
+  networking.firewall.allowedTCPPorts = lib.mkIf (hostName == "well-of-mimir-2") [ 443 ];
 }

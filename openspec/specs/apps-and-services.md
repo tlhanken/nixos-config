@@ -146,6 +146,6 @@ Establish capability standards, modular option contracts, and placement rules fo
   - **MUST** be deployed on host `well-of-mimir-2` with data stored under `/mnt/local/appdata/nextcloud`.
   - **MUST** be backed by local PostgreSQL (`database.createLocally = true`) and Redis (`configureRedis = true`).
   - **MUST** read the initial `admin` password from agenix secret `nextcloud-admin-pass` (`owner = "nextcloud"`, `mode = "0400"`).
-  - **MUST** bind HTTPS port `443` only (reusing Tailscale TLS certificates from `tailscale-cert-renew` with `forceSSL = false`) so HTTP port `80` remains dedicated to Homepage.
+  - **MUST** bind HTTPS port `8444` only (reusing Tailscale TLS certificates from `tailscale-cert-renew` with `forceSSL = false`, matching Vaultwarden on `:8443`) so Homepage retains root HTTP `:80` and HTTPS `:443`.
   - **MUST** be registered on the Fleet Dashboard (`homepage.nix`).
 

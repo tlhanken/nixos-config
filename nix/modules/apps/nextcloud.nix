@@ -6,8 +6,8 @@ let
   nextcloudDataDir = "/mnt/local/appdata/nextcloud";
 in
 {
-  # Web UI available at https://<host> (port 443, proxied via nginx with Tailscale TLS)
-  # HTTP port 80 stays reserved for Homepage (default vhost).
+  # Web UI available at https://<host>:8444 (proxied via nginx with Tailscale TLS)
+  # HTTP :80 and HTTPS :443 stay reserved for Homepage.
   #
   # Prerequisite secret (in encrypted/nextcloud-admin-pass.age via `just es nextcloud-admin-pass`):
   #   Plaintext password for the initial `admin` user (no KEY= prefix).
@@ -17,6 +17,9 @@ in
     package = pkgs.nextcloud33;
     datadir = nextcloudDataDir;
     https = true;
+    # Set HSTS to 1s (module requires > 0) so visiting Nextcloud on :8444 does not
+    # lock browsers to HTTPS on plain-HTTP services sharing this hostname (e.g. :8082, :8080).
+    nginx.hstsMaxAge = 1;
     maxUploadSize = "10G";
     configureRedis = true;
 
@@ -34,6 +37,7 @@ in
     settings = {
       trusted_domains = [
         domain
+        "${domain}:8444"
         "well-of-mimir-2"
         ip
         "localhost"
@@ -43,15 +47,22 @@ in
         "::1"
       ];
       overwriteprotocol = "https";
+      overwritehost = "${domain}:8444";
+      "overwrite.cli.url" = "https://${domain}:8444";
       default_phone_region = "US";
+      maintenance_window_start = 9; # ~01:00 PST / 02:00 PDT
+    };
+
+    phpOptions = {
+      "opcache.interned_strings_buffer" = "32";
     };
   };
 
-  # Bind Nextcloud to HTTPS :443 only so HTTP :80 continues serving Homepage.
-  # Reuses the Tailscale TLS cert managed by `tailscale-cert-renew` in vaultwarden.nix.
+  # Bind Nextcloud to HTTPS :8444 only (matching Vaultwarden on :8443) so Homepage
+  # keeps root HTTP :80 and HTTPS :443. Reuses Tailscale TLS cert from vaultwarden.nix.
   services.nginx.virtualHosts.${domain} = {
     listen = [
-      { addr = "0.0.0.0"; port = 443; ssl = true; }
+      { addr = "0.0.0.0"; port = 8444; ssl = true; }
     ];
     onlySSL = true;
     forceSSL = lib.mkForce false;
@@ -59,8 +70,8 @@ in
     sslCertificateKey = "/var/lib/nginx/certs/${domain}.key";
   };
 
-  # Open HTTPS port (HTTP 80 is already used by Homepage)
-  networking.firewall.allowedTCPPorts = [ 443 ];
+  # Open Nextcloud HTTPS port
+  networking.firewall.allowedTCPPorts = [ 8444 ];
 
   # Ensure the appdata directory exists with correct ownership
   systemd.tmpfiles.rules = [

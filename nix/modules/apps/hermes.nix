@@ -80,8 +80,19 @@ in {
         search_backend = "firecrawl";
         extract_backend = "firecrawl";
       };
-      # Cloud `edge-tts` removed (telemetry / external data leak concern).
-      # Local offline TTS (e.g. Kokoro / Piper / Qwen3-TTS) tracked in docs/TODO.md.
+      # Local offline Kokoro-82M TTS via kokoro-fastapi (nix/modules/apps/kokoro-tts.nix)
+      # Voice `af_heart` (Heart) is used by default; swap later for an emotional TTS model.
+      tts = {
+        provider = "openai";
+        providers = {
+          openai = {
+            base_url = "http://127.0.0.1:8880/v1";
+            api_key = "not-needed";
+            model = "kokoro";
+            voice = "af_heart";
+          };
+        };
+      };
     };
 
     # ── Dependency Groups ──────────────────────────────────────────────

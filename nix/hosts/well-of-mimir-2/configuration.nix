@@ -31,6 +31,7 @@ in
     inputs.self.modules.apps.comfyui
     inputs.self.modules.apps.ollama
     inputs.self.modules.apps.open-webui
+    inputs.self.modules.apps.kokoro-tts
     inputs.self.modules.apps.hermes
     inputs.self.modules.apps.vaultwarden
     inputs.self.modules.apps.gods-eye-view
@@ -39,6 +40,8 @@ in
     inputs.self.modules.apps.paperless
     inputs.self.modules.apps.home-assistant
     inputs.self.modules.apps.kiwix
+    inputs.self.modules.apps.maps
+    inputs.self.modules.apps.code-server
   ];
 
   # ============================================================================

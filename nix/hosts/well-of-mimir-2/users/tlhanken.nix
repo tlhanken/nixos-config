@@ -3,6 +3,7 @@
   imports = [
     inputs.self.homeModules.home-shared
     inputs.self.homeModules.profile-productivity
+    inputs.self.homeModules.profile-dev-server
     inputs.self.homeModules.user-tlhanken
   ];
 

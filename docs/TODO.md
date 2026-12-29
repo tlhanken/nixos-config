@@ -22,7 +22,7 @@ Tracked improvements not yet implemented. For per-service initial account creati
 ## Hermes (sleipnir / `profile-hermes`)
 
 - [ ] Verify Hermes voice mode end-to-end — `extraDependencyGroups = [ "voice" "messaging" "web" "firecrawl" ]`, `portaudio`, and `LD_LIBRARY_PATH` to the HM profile lib dir (workaround for Python 3.13+ `find_library` not using ldconfig)
-- [ ] **Local / Offline TTS for Hermes (`well-of-mimir-2` & `sleipnir`)**: Replaced cloud `edge-tts` (removed due to telemetry/data-leak concerns); evaluate fully local TTS provider (e.g. **Kokoro**, **Piper**, or **Qwen3-TTS** with custom voice)
+- [x] **Local / Offline TTS for Hermes (`well-of-mimir-2`)**: Deployed `kokoro-fastapi-cpu` (`v0.11.1`) on `127.0.0.1:8880` (`nix/modules/apps/kokoro-tts.nix`) with default voice `af_heart` (Heart), replacing removed cloud `edge-tts` (swap to emotional/drama TTS later when hardware or smaller models allow)
 - [x] Re-enable `hermesDesktop` in `profile-hermes.nix` (Electron 43.7.7 node headers resolved upstream)
 
 ## Claude Desktop
@@ -66,6 +66,7 @@ Tracked improvements not yet implemented. For per-service initial account creati
 - [x] **Home Assistant**: Deployed native `services.home-assistant` (`nix/modules/apps/home-assistant.nix`) on `well-of-mimir-2` (`:8123`, `/mnt/local/appdata/home-assistant`, `configWritable = true`, `mcp_server` enabled) and registered on Homepage (initial onboarding tracked in [SERVICE_SETUP_TODO.md](./SERVICE_SETUP_TODO.md))
 - [x] **Book / Library Server**: Deployed native `services.calibre-web` (`nix/modules/apps/calibre-web.nix`) on `galar` (`:8083`, `/mnt/local/media/Books/Calibre`, `/mnt/local/appdata/calibre-web`, `calibre-ingest` CLI + `just calibre-ingest`) and registered on Homepage (initial import & password change tracked in [SERVICE_SETUP_TODO.md](./SERVICE_SETUP_TODO.md))
 - [x] **Localhost Wikipedia (Kiwix)**: Deployed `kiwix-serve` (`nix/modules/apps/kiwix.nix`, `nixpkgs-unstable` `kiwix-tools` `3.8.2`) on `well-of-mimir-2` (`:8084`) serving `wikipedia_en_all_maxi` from non-snapshotted `zroot/bulk` (`/mnt/local/bulk/kiwix`) with monthly `kiwix-update.timer` + `just kiwix-update`, and registered on Homepage (dataset creation & initial pull tracked in [SERVICE_SETUP_TODO.md](./SERVICE_SETUP_TODO.md))
+- [x] **Offline OpenStreetMap / Local Map Caching (`well-of-mimir-2`)**: Deployed native `pkgs.martin` tile server (`nix/modules/apps/maps.nix`) on `:8085` serving `.pmtiles`/`.mbtiles` from non-snapshotted `/mnt/local/bulk/maps` (`zroot/bulk`), with `pkgs.pmtiles` CLI installed for pulling/extracting Protomaps basemaps
 - [ ] **Unsloth Server**: Deploy Unsloth server on `well-of-mimir-2` and register on Homepage
 
 ## New Desktop Apps (`sleipnir`)

@@ -24,77 +24,119 @@ let
   kiwixUpdate = pkgs.writeShellScriptBin "kiwix-update" ''
     set -euo pipefail
 
-    BASE_URL="https://download.kiwix.org/zim/wikipedia"
     ZIM_DIR="${zimDir}"
     STAGING="$ZIM_DIR/.staging"
+    UPDATED=0
 
-    echo "Checking $BASE_URL for latest wikipedia_en_all_maxi ZIM..."
-    LATEST=$(
-      ${pkgs.curl}/bin/curl -fsSL "$BASE_URL/" \
-        | ${pkgs.gnugrep}/bin/grep -oE 'wikipedia_en_all_maxi_[0-9-]+\.zim' \
-        | ${pkgs.coreutils}/bin/sort -V \
-        | ${pkgs.coreutils}/bin/tail -n 1
+    # Format: "<base_url>|<filename_prefix>"
+    # Each archive is updated independently and fail-soft: if an upstream source
+    # is unreachable or removed, the existing local .zim is ALWAYS preserved.
+    ARCHIVES=(
+      "https://download.kiwix.org/zim/wikipedia|wikipedia_en_all_maxi"
+      "https://download.kiwix.org/zim/wikipedia|wikipedia_en_medicine_maxi"
+      "https://download.kiwix.org/zim/ifixit|ifixit_en_all"
+      "https://download.kiwix.org/zim/gutenberg|gutenberg_en_all"
     )
 
-    if [ -z "$LATEST" ]; then
-      echo "Failed to determine latest wikipedia_en_all_maxi filename from $BASE_URL/" >&2
-      exit 1
-    fi
+    update_archive() {
+      local base_url="$1"
+      local prefix="$2"
+      local listing latest
 
-    if [ -f "$ZIM_DIR/$LATEST" ]; then
-      echo "Already up to date: $ZIM_DIR/$LATEST"
-      exit 0
-    fi
+      echo "Checking $base_url for latest $prefix ZIM..."
+      if ! listing=$(${pkgs.curl}/bin/curl -fsSL "$base_url/"); then
+        echo "Warning: failed to fetch index $base_url/ — keeping existing $prefix ZIM(s)." >&2
+        return 0
+      fi
 
-    echo "Downloading $LATEST into $STAGING..."
-    ${pkgs.coreutils}/bin/mkdir -p "$STAGING"
+      latest=$(
+        printf '%s\n' "$listing" \
+          | ${pkgs.gnugrep}/bin/grep -oE "''${prefix}_[0-9-]+\.zim" \
+          | ${pkgs.coreutils}/bin/sort -V \
+          | ${pkgs.coreutils}/bin/tail -n 1 || true
+      )
 
-    if ! ${pkgs.aria2}/bin/aria2c \
-      --continue=true \
-      --max-connection-per-server=4 \
-      --split=4 \
-      --file-allocation=none \
-      --dir="$STAGING" \
-      "$BASE_URL/$LATEST.meta4"; then
-      echo "Metalink download failed or unavailable; falling back to direct URL..."
-      ${pkgs.aria2}/bin/aria2c \
+      if [ -z "$latest" ]; then
+        echo "Warning: no matching $prefix ZIM found at $base_url/ — keeping existing file(s)." >&2
+        return 0
+      fi
+
+      if [ -f "$ZIM_DIR/$latest" ]; then
+        echo "Already up to date: $ZIM_DIR/$latest"
+        return 0
+      fi
+
+      echo "Downloading $latest into $STAGING..."
+      ${pkgs.coreutils}/bin/mkdir -p "$STAGING"
+
+      if ! ${pkgs.aria2}/bin/aria2c \
         --continue=true \
         --max-connection-per-server=4 \
         --split=4 \
         --file-allocation=none \
         --dir="$STAGING" \
-        --out="$LATEST" \
-        "$BASE_URL/$LATEST"
-    fi
-
-    if [ ! -f "$STAGING/$LATEST" ]; then
-      echo "Expected downloaded file not found: $STAGING/$LATEST" >&2
-      exit 1
-    fi
-
-    if ${pkgs.curl}/bin/curl -fsSL "$BASE_URL/$LATEST.sha256" -o "$STAGING/$LATEST.sha256"; then
-      echo "Verifying SHA-256 checksum..."
-      (cd "$STAGING" && ${pkgs.coreutils}/bin/sha256sum -c "$LATEST.sha256")
-    else
-      echo "Warning: $LATEST.sha256 not available; skipping checksum verification." >&2
-    fi
-
-    ${pkgs.coreutils}/bin/mv -f "$STAGING/$LATEST" "$ZIM_DIR/$LATEST"
-    ${pkgs.coreutils}/bin/chown kiwix:kiwix "$ZIM_DIR/$LATEST"
-    ${pkgs.coreutils}/bin/chmod 0644 "$ZIM_DIR/$LATEST"
-    ${pkgs.coreutils}/bin/rm -rf "$STAGING"
-
-    shopt -s nullglob
-    for old in "$ZIM_DIR"/wikipedia_en_all_maxi_*.zim; do
-      if [ "$(${pkgs.coreutils}/bin/basename "$old")" != "$LATEST" ]; then
-        echo "Removing superseded ZIM: $old"
-        ${pkgs.coreutils}/bin/rm -f "$old"
+        "$base_url/$latest.meta4"; then
+        echo "Metalink download failed or unavailable; falling back to direct URL..."
+        if ! ${pkgs.aria2}/bin/aria2c \
+          --continue=true \
+          --max-connection-per-server=4 \
+          --split=4 \
+          --file-allocation=none \
+          --dir="$STAGING" \
+          --out="$latest" \
+          "$base_url/$latest"; then
+          echo "Warning: failed to download $latest — keeping existing $prefix ZIM(s)." >&2
+          return 0
+        fi
       fi
+
+      if [ ! -f "$STAGING/$latest" ]; then
+        echo "Warning: expected downloaded file not found: $STAGING/$latest — keeping existing file(s)." >&2
+        return 0
+      fi
+
+      if ${pkgs.curl}/bin/curl -fsSL "$base_url/$latest.sha256" -o "$STAGING/$latest.sha256"; then
+        echo "Verifying SHA-256 checksum for $latest..."
+        if ! (cd "$STAGING" && ${pkgs.coreutils}/bin/sha256sum -c "$latest.sha256"); then
+          echo "Warning: checksum failed for $latest — keeping existing $prefix ZIM(s)." >&2
+          ${pkgs.coreutils}/bin/rm -f "$STAGING/$latest" "$STAGING/$latest.sha256"
+          return 0
+        fi
+        ${pkgs.coreutils}/bin/rm -f "$STAGING/$latest.sha256"
+      else
+        echo "Warning: $latest.sha256 not available; skipping checksum verification." >&2
+      fi
+
+      ${pkgs.coreutils}/bin/mv -f "$STAGING/$latest" "$ZIM_DIR/$latest"
+      ${pkgs.coreutils}/bin/chown kiwix:kiwix "$ZIM_DIR/$latest"
+      ${pkgs.coreutils}/bin/chmod 0644 "$ZIM_DIR/$latest"
+
+      shopt -s nullglob
+      for old in "$ZIM_DIR"/''${prefix}_*.zim; do
+        if [ "$(${pkgs.coreutils}/bin/basename "$old")" != "$latest" ]; then
+          echo "Removing superseded ZIM: $old"
+          ${pkgs.coreutils}/bin/rm -f "$old"
+        fi
+      done
+
+      UPDATED=1
+      echo "Updated $prefix -> $latest"
+    }
+
+    for entry in "''${ARCHIVES[@]}"; do
+      IFS='|' read -r url prefix <<< "$entry"
+      update_archive "$url" "$prefix"
     done
 
-    echo "Restarting kiwix.service to index $LATEST..."
-    ${pkgs.systemd}/bin/systemctl restart kiwix.service
-    echo "Kiwix updated to $LATEST"
+    ${pkgs.coreutils}/bin/rmdir "$STAGING" 2>/dev/null || true
+
+    if [ "$UPDATED" -eq 1 ]; then
+      echo "Restarting kiwix.service to index updated ZIM archive(s)..."
+      ${pkgs.systemd}/bin/systemctl restart kiwix.service
+      echo "Kiwix update complete."
+    else
+      echo "All Kiwix archives already up to date (or kept existing on upstream error)."
+    fi
   '';
 in
 {
@@ -147,16 +189,6 @@ in
     serviceConfig = {
       Type = "oneshot";
       ExecStart = "${kiwixUpdate}/bin/kiwix-update";
-    };
-  };
-
-  systemd.timers.kiwix-update = {
-    description = "Monthly English Wikipedia ZIM update for Kiwix";
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "monthly";
-      Persistent = true;
-      RandomizedDelaySec = "6h";
     };
   };
 

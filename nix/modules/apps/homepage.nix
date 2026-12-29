@@ -129,42 +129,29 @@ in
       };
     };
 
-    widgets =
-      [
-        {
-          resources = {
-            cpu = true;
-            cputemp = true;
-            uptime = true;
-            memory = true;
-            disk = "/";
-            diskUnits = "bbytes";
-            expanded = true;
+    widgets = [
+      {
+        resources = {
+          cpu = true;
+          cputemp = true;
+          uptime = true;
+          memory = true;
+          disk = [ "/" ] ++ lib.optionals (hostName == "galar") [ "/mnt/media" ];
+          diskUnits = "bbytes";
+          expanded = true;
+        };
+      }
+      {
+        datetime = {
+          text_size = "xl";
+          format = {
+            dateStyle = "short";
+            timeStyle = "short";
+            hour12 = true;
           };
-        }
-      ]
-      ++ lib.optionals (hostName == "galar") [
-        {
-          resources = {
-            label = "media";
-            disk = "/mnt/media";
-            diskUnits = "bbytes";
-            expanded = true;
-          };
-        }
-      ]
-      ++ [
-        {
-          datetime = {
-            text_size = "xl";
-            format = {
-              dateStyle = "short";
-              timeStyle = "short";
-              hour12 = true;
-            };
-          };
-        }
-      ];
+        };
+      }
+    ];
 
     services = [
       {
@@ -234,6 +221,13 @@ in
             };
           }
           {
+            "VS Code Server" = {
+              href = "https://${net.hosts.well-of-mimir-2.magicDns}:8445";
+              description = "Browser IDE (~/workspace)";
+              icon = "vscode.png";
+            };
+          }
+          {
             "IT Tools" = {
               href = "http://${net.hosts.well-of-mimir-2.magicDns}:8400";
               description = "Developer utilities";
@@ -245,6 +239,13 @@ in
               href = "http://${net.hosts.well-of-mimir-2.magicDns}:8084";
               description = "Offline English Wikipedia";
               icon = "kiwix.png";
+            };
+          }
+          {
+            "Offline Maps (Martin)" = {
+              href = "http://${net.hosts.well-of-mimir-2.magicDns}:8085/catalog";
+              description = "Local PMTiles / OSM tile server";
+              icon = "mdi-map";
             };
           }
           {

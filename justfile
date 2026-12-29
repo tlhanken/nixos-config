@@ -111,6 +111,11 @@ calibre-ingest path="/mnt/local/media/Books/Inbox":
 kiwix-update:
     ssh root@well-of-mimir-2.fenrir-altered.ts.net systemctl start --no-block kiwix-update.service && echo "Started kiwix-update.service on well-of-mimir-2 (monitor with: ssh root@well-of-mimir-2.fenrir-altered.ts.net journalctl -fu kiwix-update.service)"
 
+# Trigger regional Protomaps PMTiles map download/update on well-of-mimir-2
+[group("Apps")]
+maps-update:
+    ssh root@well-of-mimir-2.fenrir-altered.ts.net systemctl start --no-block maps-update.service && echo "Started maps-update.service on well-of-mimir-2 (monitor with: ssh root@well-of-mimir-2.fenrir-altered.ts.net journalctl -fu maps-update.service)"
+
 alias rs := rekey-secrets
 alias es := edit-secret
 alias ugev := update-gods-eye-view

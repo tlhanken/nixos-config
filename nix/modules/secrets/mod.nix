@@ -28,5 +28,12 @@
       group = "nextcloud";
       mode = "0400";
     };
+  }) // (lib.optionalAttrs (config.services.code-server.enable && builtins.pathExists ./secret_files/encrypted/code-server-env.age) {
+    code-server-env = {
+      file = ./secret_files/encrypted/code-server-env.age;
+      owner = "tlhanken";
+      group = "users";
+      mode = "0400";
+    };
   });
 }

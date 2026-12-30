@@ -1,9 +1,12 @@
 # Browser-based VS Code Server (code-server)
 #
-# Available at https://<host>:8445 (Tailscale TLS via nginx, beside Vaultwarden :8443
-# and Nextcloud :8444). Runs as `tlhanken` and opens /home/tlhanken/workspace so all
-# cloned repositories are immediately accessible with your normal git/SSH identity.
-{ ... }:
+# Available at https://<host>:8445 (Tailscale TLS via nginx, restricted to tailscale0,
+# beside Vaultwarden :8443 and Nextcloud :8444). Runs as `tlhanken` and opens
+# /home/tlhanken/workspace so all cloned repositories are immediately accessible.
+#
+# Prerequisite secret (in encrypted/code-server-env.age via `just es code-server-env`):
+#   PASSWORD=<strong-random-password>
+{ lib, config, ... }:
 let
   net = import ../../lib/network.nix;
   domain = net.hosts.well-of-mimir-2.magicDns;
@@ -17,13 +20,15 @@ in
     group = "users";
     host = "127.0.0.1";
     port = backendPort;
-    # Tailscale-only access; switch to "password" + hashedPasswordFile if exposing wider.
-    auth = "none";
+    auth = "password";
     disableTelemetry = true;
     disableUpdateCheck = true;
     disableWorkspaceTrust = true;
     extraArguments = [ "/home/tlhanken/workspace" ];
   };
+
+  systemd.services.code-server.serviceConfig.EnvironmentFile =
+    lib.mkIf (config.age.secrets ? code-server-env) config.age.secrets.code-server-env.path;
 
   services.nginx.virtualHosts."code-server-ssl" = {
     listen = [
@@ -35,10 +40,16 @@ in
     locations."/" = {
       proxyPass = "http://127.0.0.1:${toString backendPort}";
       proxyWebsockets = true;
+      extraConfig = ''
+        proxy_set_header Host ${domain}:${toString httpsPort};
+        proxy_set_header Accept-Encoding gzip;
+        proxy_read_timeout 86400s;
+      '';
     };
   };
 
-  networking.firewall.allowedTCPPorts = [ httpsPort ];
+  # Restrict to tailscale0 only (not open on LAN)
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ httpsPort ];
 
   systemd.tmpfiles.rules = [
     "d /home/tlhanken/workspace 0755 tlhanken users -"

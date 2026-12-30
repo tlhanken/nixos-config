@@ -25,4 +25,5 @@ in {
   "encrypted/searxng-secrets.age".publicKeys = all;
   "encrypted/gods-eye-view-secrets.age".publicKeys = all;
   "encrypted/nextcloud-admin-pass.age".publicKeys = all;
+  "encrypted/code-server-env.age".publicKeys = all;
 }

@@ -41,6 +41,7 @@ in
     inputs.self.modules.apps.home-assistant
     inputs.self.modules.apps.kiwix
     inputs.self.modules.apps.maps
+    inputs.self.modules.apps.kolibri
     inputs.self.modules.apps.code-server
   ];
 

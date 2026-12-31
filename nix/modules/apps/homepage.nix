@@ -249,6 +249,13 @@ in
             };
           }
           {
+            "Kolibri" = {
+              href = "http://${net.hosts.well-of-mimir-2.magicDns}:8087";
+              description = "Offline education & Khan Academy";
+              icon = "mdi-school";
+            };
+          }
+          {
             "God's Eye View" = {
               href = "http://${net.hosts.well-of-mimir-2.magicDns}:4173";
               description = "Real-time 3D Earth Console";

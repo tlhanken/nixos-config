@@ -35,13 +35,11 @@ Operational checklist tracking which deployed services still need initial accoun
      - `OPENSKY_CLIENT_ID` / `OPENSKY_CLIENT_SECRET`: Real-time aircraft ADS-B tracking
    - Rekey (`just rekey-secrets` / `just rs`) and deploy (`just remote-switch well-of-mimir-2`).
 
-5. [ ] **Kolibri** (`http://well-of-mimir-2.fenrir-altered.ts.net:8087`) — *deployed & running on `:8087`; initial setup wizard & channel imports pending*
-   - Complete the setup wizard and import English/US channels (PhET, OpenStax, CK-12, Khan Academy) into `/mnt/local/bulk/kolibri/content`.
-
 ---
 
 ## Already Set Up & Verified
 
+- [x] **Kolibri** (`http://well-of-mimir-2.fenrir-altered.ts.net:8087`) — *account created and offline educational channels downloaded to `/mnt/local/bulk/kolibri/content`*
 - [x] **Nextcloud** (`https://well-of-mimir-2.fenrir-altered.ts.net:8444`) — *account created, `nextcloud33` (`33.0.6`), `/mnt/local/appdata/nextcloud`, mimetype repair done, `hstsMaxAge = 1`, Homepage stays on root `:80` / `:443`*
 - [x] **VS Code Server** (`https://well-of-mimir-2.fenrir-altered.ts.net:8445`) — *`tailscale0`-only, password auth via `code-server-env.age`, WebSocket origin fix live*
 - [x] **Open WebUI** (`http://well-of-mimir-2.fenrir-altered.ts.net:8080`) — *admin account created, local Vulkan Ollama & OpenRouter confirmed, `ENABLE_SIGNUP = "false"` live, Kokoro-82M TTS (`af_heart`) wired*

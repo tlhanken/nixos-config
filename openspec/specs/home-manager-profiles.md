@@ -5,7 +5,7 @@ Define user environment standards, profile composition rules, and developer tool
 
 ## Profile Composition Rules
 - **Base Environment**: All user configurations **MUST** import `home-shared.nix` for shell baseline settings, version control tools, and prompt defaults.
-- **Role Isolation**: Tool sets **MUST** be split into focused profiles (`profile-development`, `profile-productivity`, `profile-art`, `profile-hermes`) rather than bundled into a monolithic configuration.
+- **Role Isolation**: Tool sets **MUST** be split into focused profiles (`profile-development`, `profile-dev-server`, `profile-productivity`, `profile-art`, `profile-craft`, `profile-hermes`) rather than bundled into a monolithic configuration.
 
 ## Profile Requirements & Contracts
 
@@ -33,6 +33,8 @@ Define user environment standards, profile composition rules, and developer tool
   - **MUST** source `qmd` from `inputs.llm-agents`, while keeping `hermes-agent` on `inputs.hermes-agent` (`NousResearch/hermes-agent`) for module and Muninn Python ABI compatibility.
   - **MUST** import `inputs.muninn.homeManagerModules.default` and `inputs.hermes-agent.homeManagerModules.default` to declaratively select Muninn as the memory provider (`settings.memory.provider = "muninn"`).
   - **MUST** wire Muninn into `extraPythonPackages` for entry-point discovery across interactive shells and desktop sessions.
+  - **MUST** keep Telegram polling disabled on workstation `sleipnir` (`settings.gateway.platforms.telegram.enabled = false` + `unset TELEGRAM_BOT_TOKEN TELEGRAM_ALLOWED_USERS`) so it never conflicts with `well-of-mimir-2`'s server gateway.
+  - **MUST** point TTS at centralized local Kokoro-82M (`http://well-of-mimir-2.fenrir-altered.ts.net:8880/v1`, `af_heart`).
   - **MUST** provide desktop launchers and declarative configuration state without runtime edits to `~/.hermes/config.yaml`.
 
 ### 4. Custom Package & Desktop AI Maintenance

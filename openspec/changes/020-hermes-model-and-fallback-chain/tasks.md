@@ -2,13 +2,13 @@
 
 ## Checkpoint Move
 
-- [x] 1. Set `settings.model.default = "~deepseek/deepseek-flash-latest"` in `nix/modules/apps/hermes.nix` (`well-of-mimir-2`), with a comment recording that `deepseek/deepseek-v4.1-flash` is a frozen `-20260910` snapshot rather than a moving pointer. *Staged, uncommitted.*
+- [x] 1. Set `settings.model.default = "~deepseek/deepseek-flash-latest"` in `nix/modules/apps/hermes.nix` (`well-of-mimir-2`), with a comment recording that `deepseek/deepseek-v4.1-flash` is a frozen `-20260910` snapshot rather than a moving pointer.
 - [x] 2. Set `model.default` to `~deepseek/deepseek-flash-latest` in sleipnir's `~/.hermes/config.yaml` and `~/.hermes/profiles/{huginn,lyra,omen,vex}/config.yaml`. *Applied; gateways not yet restarted.*
 - [x] 3. Confirm the leading `~` is present in all five sleipnir files. It is part of the OpenRouter model ID — `deepseek/deepseek-flash-latest` without it returns `HTTP 400 "is not a valid model ID"`. *Fixed missing `~` in default `~/.hermes/config.yaml` (quoted `'~deepseek/deepseek-flash-latest'`); verified all five.*
 
 ## Fallback Chain
 
-- [x] 4. Add `fallback_providers = [{ provider = "openrouter"; model = "mistralai/mistral-5-flash"; }]` to `services.hermes-agent.settings` in `nix/modules/apps/hermes.nix`. *Applied, uncommitted.*
+- [x] 4. Add `fallback_providers = [{ provider = "openrouter"; model = "mistralai/mistral-5-flash"; }]` to `services.hermes-agent.settings` in `nix/modules/apps/hermes.nix`.
 - [x] 5. Add the equivalent `fallback_providers` list to the five sleipnir `config.yaml` files. *Applied; gateways not yet restarted.*
 - [ ] 6. Resolve the open question on sleipnir's default profile: either a manual edit again, or declare `settings` in `nix/modules/home/profile-hermes.nix` and make it a single source of truth. `hermes fallback add` cannot be used there (managed install blocks config writes).
 - [ ] 7. Decide on the optional second rung — local Ollama on `well-of-mimir-2` (`qwen4:35b-a3b`), the only rung that survives a total OpenRouter outage. Requires exposing port `11434` over Tailscale plus a firewall rule.

@@ -160,7 +160,7 @@ imports = [
 | `desktop` | `modules/desktop/` | Cinnamon, X11, sound |
 | `apps/*` | `modules/apps/` | Optional per-host applications |
 | `home/home-shared` | `modules/home/home-shared.nix` | Shared HM baseline (git, direnv, starship) |
-| `home/profile-*` | `modules/home/` | User profiles: art, development, hermes, productivity |
+| `home/profile-*` | `modules/home/` | User profiles: art, craft, dev-server, development, hermes, productivity |
 | `secrets` | `modules/secrets/` | agenix secret files and key definitions |
 
 ### Secrets Management (agenix)
@@ -181,7 +181,9 @@ just rekey-secrets
 |---|---|
 | `ai-api-keys.age` | `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `WEBUI_SECRET_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USERS` |
 | `github-token.age` | `GITHUB_TOKEN` |
+| `code-server-env.age` | `PASSWORD` (for `code-server` on `well-of-mimir-2:8445`) |
 | `gods-eye-view-secrets.age` | `GOOGLE_MAPS_API_KEY`, `CESIUM_ION_TOKEN`, `OPENAI_API_KEY`, `AISSTREAM_API_KEY`, `OPENSKY_CLIENT_ID`, `OPENSKY_CLIENT_SECRET` |
+| `nextcloud-admin-pass.age` | *(plaintext password, no `KEY=` prefix — for Nextcloud `admin` user)* |
 | `tailscale_key.age` | `TAILSCALE_AUTH_KEY` |
 
 #### AI Agent Secret Handling Policy (Mandatory)

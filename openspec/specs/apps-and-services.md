@@ -41,10 +41,11 @@ Establish capability standards, modular option contracts, and placement rules fo
   - All container images **MUST** be pinned by immutable `@sha256:` digest (for `linux/amd64`) and registered in `docs/PACKAGE_LEDGER.md` with automated digest updates via `scripts/update-firecrawl.sh` (`just update-firecrawl` / `just update`).
 
 ### 4. Fleet Dashboard (`homepage.nix`)
-- **Capability**: Single-pane-of-glass dashboard displaying status and links for all hosted services across the fleet.
+- **Capability**: Single-pane-of-glass dashboard displaying status and links for all hosted services across the fleet, deployed on both `well-of-mimir-2` (`:80` / `:443`) and `galar` (`:80`).
 - **Contract**:
-  - **MUST** dynamically expose active services (ComfyUI, Forgejo, Hermes, Immich, Jellyfin, Calibre-Web, Nextcloud, Ollama / Open-WebUI, Vaultwarden, IT-Tools, God's Eye View, OpenRig, Paperless-ngx, Home Assistant, Wikipedia / Kiwix).
-  - **MUST** report ZFS-aware host disk usage (`bbytes` binary units, recursive pool usage via `zfs list`).
+  - **MUST** dynamically expose active services (ComfyUI, Forgejo, Hermes, Immich, Jellyfin, Calibre-Web, Nextcloud, Ollama / Open-WebUI, Vaultwarden, IT-Tools, God's Eye View, OpenRig, Paperless-ngx, Home Assistant, Wikipedia / Kiwix, Offline Maps / Martin, Kolibri, VS Code Server).
+  - **MUST** expose a `Machines` row cross-linking `well-of-mimir-2` and `galar` (plus the Glances `gpu:amd0` card on `well-of-mimir-2` only).
+  - **MUST** report ZFS-aware host disk usage (`bbytes` binary units, recursive pool usage via `zfs list`, `cputemp`, `uptime`, and `/mnt/media` alongside `/` on `galar`).
 
 ### 5. Password Management (`vaultwarden.nix`)
 - **Capability**: Bitwarden-compatible password vault server.
@@ -133,11 +134,11 @@ Establish capability standards, modular option contracts, and placement rules fo
   - **MUST** expose HTTP web UI on port `8083` and be registered on the Fleet Dashboard (`homepage.nix`).
 
 ### 15. Offline Wikipedia & Knowledge Server (`kiwix.nix`)
-- **Capability**: Serves offline ZIM archives (English Wikipedia `wikipedia_en_all_maxi`) via `kiwix-serve` (`kiwix-tools` from `nixpkgs-unstable`).
+- **Capability**: Serves offline ZIM archives (English Wikipedia `wikipedia_en_all_maxi`, WikiMed `wikipedia_en_medicine_maxi`, iFixit `ifixit_en_all`, Project Gutenberg `gutenberg_en_all`) via `kiwix-serve` (`kiwix-tools` from `nixpkgs-unstable`).
 - **Contract**:
   - **MUST** be deployed on host `well-of-mimir-2`.
   - Bulk `.zim` files **MUST** reside on `/mnt/local/bulk/kiwix` (`zroot/bulk`, `com.sun:auto-snapshot = false`) and regenerate `library.xml` cleanly on startup (`kiwix-rebuild-library`).
-  - **MUST** provide `kiwix-update` + monthly `kiwix-update.timer` using resumable `aria2c` downloads and SHA-256 verification.
+  - **MUST** provide fail-soft manual `kiwix-update` (`just kiwix-update`, no automatic timer) using resumable `aria2c` downloads and SHA-256 verification, preserving existing local `.zim` files if an upstream source fails or is removed.
   - **MUST** expose HTTP web UI on port `8084` and be registered on the Fleet Dashboard (`homepage.nix`).
 
 ### 16. Cloud Storage & Sync (`nextcloud.nix`)

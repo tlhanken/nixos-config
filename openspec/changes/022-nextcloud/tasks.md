@@ -6,6 +6,6 @@
 - [x] Enable `inputs.self.modules.apps.nextcloud` in `nix/hosts/well-of-mimir-2/configuration.nix`
 - [x] Update Homepage link in `nix/modules/apps/homepage.nix`
 - [x] Update `openspec/specs/apps-and-services.md` and `docs/SERVICE_SETUP_TODO.md`
-- [ ] Run `just check` to verify flake evaluation
-- [ ] User creates `encrypted/nextcloud-admin-pass.age` (`just edit-secret nextcloud-admin-pass` + `just rekey-secrets`)
-- [ ] Deploy to `well-of-mimir-2` (`just remote-switch well-of-mimir-2`) and verify web UI + Homepage
+- [x] Run `just check` to verify flake evaluation
+- [x] User creates `encrypted/nextcloud-admin-pass.age` (`just edit-secret nextcloud-admin-pass` + `just rekey-secrets`)
+- [x] Deploy to `well-of-mimir-2` (`just remote-switch well-of-mimir-2`) and verify web UI + Homepage

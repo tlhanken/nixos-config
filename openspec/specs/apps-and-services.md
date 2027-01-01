@@ -147,5 +147,31 @@ Establish capability standards, modular option contracts, and placement rules fo
   - **MUST** be backed by local PostgreSQL (`database.createLocally = true`) and Redis (`configureRedis = true`).
   - **MUST** read the initial `admin` password from agenix secret `nextcloud-admin-pass` (`owner = "nextcloud"`, `mode = "0400"`).
   - **MUST** bind HTTPS port `8444` only (reusing Tailscale TLS certificates from `tailscale-cert-renew` with `forceSSL = false`, matching Vaultwarden on `:8443`) so Homepage retains root HTTP `:80` and HTTPS `:443`.
+  - **MUST** set `nginx.hstsMaxAge = 1` (not default 180d) so HSTS does not break plain-HTTP services sharing the hostname.
   - **MUST** be registered on the Fleet Dashboard (`homepage.nix`).
+
+### 17. Local TTS Server (`kokoro-tts.nix`)
+- **Capability**: Runs offline OpenAI-compatible Kokoro-82M TTS (`ghcr.io/remsky/kokoro-fastapi-cpu`) on port `8880` for Hermes (`well-of-mimir-2` and `sleipnir`) and Open WebUI, defaulting to `af_heart`.
+- **Contract**:
+  - **MUST** bind only to `127.0.0.1:8880` and `well-of-mimir-2`'s Tailscale IP (ordered `after`/`wants` `tailscaled.service`) — never expose on LAN.
+  - **MUST** be tracked in `docs/PACKAGE_LEDGER.md` via `scripts/update-kokoro-tts.sh` (`just update-kokoro-tts`).
+
+### 18. Offline Maps Tile Server (`maps.nix`)
+- **Capability**: Serves local `.pmtiles`/`.mbtiles` vector tiles via `martin` (`nixpkgs-unstable`) on port `8085` from non-snapshotted `/mnt/local/bulk/maps`.
+- **Contract**:
+  - **MUST** include `pmtiles` CLI and fail-soft manual `maps-update` script (`just maps-update`, no auto timer).
+  - **MUST** preserve existing `.pmtiles` archives when upstream metadata or extraction fails.
+
+### 19. Offline Education Platform (`kolibri.nix`)
+- **Capability**: Serves downloaded offline educational channels (Khan Academy, PhET, OpenStax, CK-12) via `learningequality/kolibri` on port `8087`.
+- **Contract**:
+  - **MUST** bind only to `127.0.0.1:8087` and `well-of-mimir-2`'s Tailscale IP (ordered `after`/`wants` `tailscaled.service`).
+  - **MUST** mount metadata on snapshotted `/mnt/local/appdata/kolibri:/kolibri` and channel content on non-snapshotted `/mnt/local/bulk/kolibri/content:/kolibri/content`.
+  - **MUST** be tracked in `docs/PACKAGE_LEDGER.md` via `scripts/update-kolibri.sh` (`just update-kolibri`).
+
+### 20. Browser VS Code Server (`code-server.nix`)
+- **Capability**: Serves browser-based VS Code (`services.code-server`) opened at `/home/tlhanken/workspace` over Tailscale TLS at `https://well-of-mimir-2.fenrir-altered.ts.net:8445`.
+- **Contract**:
+  - **MUST** enforce `auth = "password"` via agenix `EnvironmentFile` (`code-server-env.age` containing `PASSWORD=...`) and restrict port `8445` to `tailscale0` only.
+  - **MUST** disable `recommendedProxySettings` on the nginx location and explicitly pin `proxy_set_header Host <domain>:8445` to satisfy both `gixy` and `code-server` WebSocket origin checks.
 

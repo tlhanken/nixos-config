@@ -39,6 +39,14 @@ echo ">>> Checking Firecrawl..."
 "$SCRIPT_DIR/update-firecrawl.sh" || FAILED=1
 
 echo ""
+echo ">>> Checking Kokoro-TTS..."
+"$SCRIPT_DIR/update-kokoro-tts.sh" || FAILED=1
+
+echo ""
+echo ">>> Checking Kolibri..."
+"$SCRIPT_DIR/update-kolibri.sh" || FAILED=1
+
+echo ""
 echo "========================================================"
 if [ "$FAILED" -eq 0 ]; then
   echo "All out-of-flake packages checked successfully."

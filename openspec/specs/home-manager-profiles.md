@@ -20,6 +20,12 @@ Define user environment standards, profile composition rules, and developer tool
   - **MUST** configure Jujutsu (`jj`) VCS aliases and VS Code extensions for Nix, Rust, and Python.
   - **MUST** provide AI coding tools (`claude-code`, `antigravity-cli`, `openspec`, `pi`, and Herdr (`herdr`, `herdr-app`, `herdr-core`) from `inputs.llm-agents`, alongside `code-cursor-fhs`, `antigravity-ide-fhs`, `lmstudio`, `unsloth-desktop` from `nixpkgs-unstable`, `openrig` from the Package Ledger, and `tmux`).
 
+### 2b. Remote Dev Server Profile (`profile-dev-server.nix`)
+- **Capability**: Headless-friendly server dev environment (used on `well-of-mimir-2`) without workstation GUI bloat.
+- **Contract**:
+  - **MUST** provide `antigravity-hub` (`2.x` from `inputs.llm-agents`), `antigravity-cli` (`agy`), `claude-code`, `openspec`, `pi`, Herdr, `openrig`, `nodejs`, `python3`, `uv`, `tmux`, `direnv`, `git-lfs`, and `jujutsu`.
+  - **MUST** declaratively manage `systemd.user.services.antigravity-cli-daemon` (`agy remote-control serve`) with NixOS/HM `PATH` and `NIX_SSL_CERT_FILE` so updates flow automatically through `just update`.
+
 ### 3. Agent Integration Profile (`profile-hermes.nix`)
 - **Capability**: Desktop launcher, native Electron GUI application, and runtime environment for the Hermes AI workspace agent with persistent wiki memory.
 - **Contract**:

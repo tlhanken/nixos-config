@@ -101,6 +101,16 @@ update-openrig:
 update-firecrawl:
     @./scripts/update-firecrawl.sh
 
+# Update Kokoro-FastAPI CPU container tag to latest upstream release
+[group("Apps")]
+update-kokoro-tts:
+    @./scripts/update-kokoro-tts.sh
+
+# Update Kolibri container tag to latest upstream release
+[group("Apps")]
+update-kolibri:
+    @./scripts/update-kolibri.sh
+
 # Import e-books from galar's Inbox (or custom path) into Calibre-Web
 [group("Apps")]
 calibre-ingest path="/mnt/local/media/Books/Inbox":

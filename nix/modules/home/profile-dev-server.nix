@@ -3,7 +3,7 @@
 # Intended for always-on servers (e.g. well-of-mimir-2) to host agent hubs,
 # Remote Control (phone pairing), and CLI/repo tooling without workstation GUI
 # bloat (Cursor, LM Studio, Unsloth Desktop, full VS Code GUI).
-{ pkgs, inputs, ... }:
+{ pkgs, inputs, config, ... }:
 let
   system = pkgs.stdenv.hostPlatform.system;
   llmAgents = inputs.llm-agents.packages.${system};
@@ -56,5 +56,34 @@ in
     enable = true;
     enableBashIntegration = true;
     nix-direnv.enable = true;
+  };
+
+  # Declaratively manage `agy remote-control` as a Home Manager systemd user unit
+  # so `ExecStart` tracks flake updates automatically (no stale /nix/store paths)
+  # and always inherits NixOS/HM PATH + CA certs.
+  # One-time migration on existing hosts:
+  #   rm -f ~/.config/systemd/user/antigravity-cli-daemon.service
+  systemd.user.services.antigravity-cli-daemon = {
+    Unit = {
+      Description = "Antigravity remote-control daemon";
+      After = [ "network-online.target" ];
+      Wants = [ "network-online.target" ];
+      StartLimitIntervalSec = 0;
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "${llmAgents.antigravity-cli}/bin/agy remote-control serve";
+      Restart = "on-failure";
+      RestartSec = "10s";
+      RestartPreventExitStatus = 3;
+      TimeoutStopSec = "30s";
+      Environment = [
+        "PATH=${config.home.homeDirectory}/.local/bin:/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin"
+        "NIX_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"
+      ];
+    };
+    Install = {
+      WantedBy = [ "default.target" ];
+    };
   };
 }
